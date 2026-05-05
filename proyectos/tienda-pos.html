@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mi Tienda POS — Demo Portafolio</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{padding-top:44px;background:#111;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:24px 16px}
+  input:focus{outline:none}
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:3px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#A56A4355;border-radius:3px}
+</style>
+</head>
+<body>
+<div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#1A1410;border-bottom:1.5px solid #C47A40;padding:0 24px;height:48px;display:flex;align-items:center;justify-content:space-between;font-family:'Rajdhani',system-ui,sans-serif;">
+  <a href="../proyectos.html" style="display:inline-flex;align-items:center;gap:8px;color:#C47A40;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;">
+    <svg width="16" height="16" fill="none" stroke="#C47A40" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Volver al portafolio
+  </a>
+  <span style="color:rgba(248,246,243,0.35);font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:600;">ARKANZ</span>
+</div>
+<div style="height:48px"></div>
+
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useReducer}=React;
+
+/* ── Tema ─────────────────────────────────── */
+const C={
+  bg:'#EEEAD4',sf:'#FFF',sa:'#F5EFE6',
+  g:'#2A2A2A',gL:'#3A3A3A',
+  cu:'#A56A43',cuD:'#6B3F24',cuL:'#F5E6D8',
+  st:'#5E6F7C',stL:'#EAF0F4',
+  si:'#D9D9D9',cr:'#F5EFE6',
+  tx:'#2A2A2A',txM:'#555',txL:'#888',
+  dv:'#E8E4DE',br:'#D9D9D9',
+  rm:'#C0392B',rmD:'#992D22',rmL:'#FDECEA',
+  gn:'#2E7D4F',
+};
+
+const fmt=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
+const fmtD=iso=>{
+  const d=new Date(iso);
+  const dy=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const mo=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${dy[d.getDay()]} ${d.getDate()} ${mo[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+};
+
+/* ── Datos iniciales ──────────────────────── */
+const CATS=[
+  {id:'c1',name:'Cervezas',color:'#A56A43'},
+  {id:'c2',name:'Gaseosas',color:'#C0392B'},
+  {id:'c3',name:'Cigarrillos',color:'#5E6F7C'},
+  {id:'c4',name:'Snacks',color:'#8B5E3C'},
+  {id:'c5',name:'Confitería',color:'#7B3F8C'},
+  {id:'c6',name:'Agua',color:'#4E7296'},
+];
+const PRODS=[
+  {id:'p1', n:'Poker 330ml',      c:'c1',p:3000, bg:'#F5EFE6',ac:'#A56A43'},
+  {id:'p2', n:'Club Colombia',    c:'c1',p:4500, bg:'#FAE8E8',ac:'#C0392B'},
+  {id:'p3', n:'Águila',           c:'c1',p:2800, bg:'#E8EFF5',ac:'#5E6F7C'},
+  {id:'p4', n:'Costeña',          c:'c1',p:2500, bg:'#E8F5EC',ac:'#2E7D4F'},
+  {id:'p5', n:'Heineken',         c:'c1',p:5000, bg:'#E8F5E9',ac:'#2E7D32'},
+  {id:'p6', n:'Coca-Cola 350ml',  c:'c2',p:2500, bg:'#FAE8E8',ac:'#C0392B'},
+  {id:'p7', n:'Pepsi 350ml',      c:'c2',p:2200, bg:'#E3EAF8',ac:'#2563EB'},
+  {id:'p8', n:'Sprite 350ml',     c:'c2',p:2200, bg:'#E8F5EC',ac:'#2E7D4F'},
+  {id:'p9', n:'Postobón Naranja', c:'c2',p:2000, bg:'#F5EFE6',ac:'#A56A43'},
+  {id:'p10',n:'Marlboro',         c:'c3',p:1500, bg:'#FAE8E8',ac:'#C0392B'},
+  {id:'p11',n:'Pielroja',         c:'c3',p:1200, bg:'#F5EFE6',ac:'#A56A43'},
+  {id:'p12',n:'Lucky Strike',     c:'c3',p:1500, bg:'#FBF6E0',ac:'#B8960C'},
+  {id:'p13',n:'Papas Margarita',  c:'c4',p:3000, bg:'#F5EFE6',ac:'#A56A43'},
+  {id:'p14',n:'Chitos',           c:'c4',p:2500, bg:'#FEF0E0',ac:'#D4700A'},
+  {id:'p15',n:'Cracker Jack',     c:'c4',p:2000, bg:'#FBF6E0',ac:'#B8960C'},
+  {id:'p16',n:'Chiclets',         c:'c5',p:500,  bg:'#F5E8F8',ac:'#7B3F8C'},
+  {id:'p17',n:'Trident',          c:'c5',p:800,  bg:'#F0EBF9',ac:'#6D28D9'},
+  {id:'p18',n:'Mentas Halls',     c:'c5',p:1000, bg:'#E8EFF5',ac:'#5E6F7C'},
+  {id:'p19',n:'Agua 500ml',       c:'c6',p:1500, bg:'#E8EFF5',ac:'#4E7296'},
+  {id:'p20',n:'Agua 1.5L',        c:'c6',p:2500, bg:'#E0ECF5',ac:'#375571'},
+];
+
+/* ── Reducer ──────────────────────────────── */
+function reducer(s,a){
+  switch(a.t){
+    case 'ADD':{
+      const ex=s.cart.find(i=>i.id===a.p.id);
+      if(ex)return{...s,cart:s.cart.map(i=>i.id===a.p.id?{...i,q:i.q+1}:i)};
+      return{...s,cart:[...s.cart,{...a.p,q:1}]};
+    }
+    case 'Q':
+      if(a.q<=0)return{...s,cart:s.cart.filter(i=>i.id!==a.id)};
+      return{...s,cart:s.cart.map(i=>i.id===a.id?{...i,q:a.q}:i)};
+    case 'CLR':return{...s,cart:[]};
+    case 'SALE':{
+      const sale={id:Date.now()+'',items:s.cart.map(i=>({...i})),total:s.cart.reduce((t,i)=>t+i.p*i.q,0),ct:s.cart.reduce((t,i)=>t+i.q,0),date:new Date().toISOString(),method:a.m};
+      return{...s,cart:[],sales:[sale,...s.sales]};
+    }
+    case 'AP':return{...s,prods:[...s.prods,{...a.p,id:'p_'+Date.now()}]};
+    case 'UP':return{...s,prods:s.prods.map(p=>p.id===a.p.id?a.p:p)};
+    case 'DP':return{...s,prods:s.prods.filter(p=>p.id!==a.id),cart:s.cart.filter(i=>i.id!==a.id)};
+    case 'AC':return{...s,cats:[...s.cats,{...a.c,id:'c_'+Date.now()}]};
+    case 'DC':return{...s,cats:s.cats.filter(c=>c.id!==a.id),prods:s.prods.filter(p=>p.c!==a.id)};
+    case 'DS':return{...s,sales:s.sales.filter(v=>v.id!==a.id)};
+    default:return s;
+  }
+}
+const IS={cart:[],prods:PRODS,cats:CATS,sales:[]};
+
+/* ── Avatar / Iniciales ───────────────────── */
+function Av({n,bg,ac,sz=18}){
+  const ini=(n||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  return(
+    <div style={{width:'100%',height:'100%',background:bg||C.sa,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <span style={{fontSize:sz,fontWeight:700,color:(ac||C.cu)+'55',fontFamily:'Georgia,serif'}}>{ini}</span>
+    </div>
+  );
+}
+
+/* ── Pantalla VENDER ──────────────────────── */
+function SalesScreen({s,d,om}){
+  const[oc,setOc]=useState(null);
+  const{cart,prods,cats}=s;
+  const ct=cart.reduce((t,i)=>t+i.p*i.q,0);
+  const cc=cart.reduce((t,i)=>t+i.q,0);
+  const gq=id=>cart.find(i=>i.id===id)?.q||0;
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.bg}}>
+      {/* Header */}
+      <div style={{background:C.g,padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`2px solid ${C.cu}`,flexShrink:0}}>
+        <span style={{color:C.cr,fontSize:18,fontWeight:700,fontFamily:'Georgia,serif'}}>Mi Tienda</span>
+        {cc>0&&<button onClick={()=>d({t:'CLR'})} style={{background:C.rmD,color:'#fff',border:'none',borderRadius:999,padding:'5px 12px',fontSize:10,fontWeight:700,cursor:'pointer'}}>Borrar pedido</button>}
+      </div>
+
+      {/* Acordeón */}
+      <div style={{flex:1,overflowY:'auto',padding:'10px 10px 6px',minHeight:0}}>
+        {cats.map(cat=>{
+          const ps=prods.filter(p=>p.c===cat.id);
+          const isO=oc===cat.id;
+          const cq=ps.reduce((t,p)=>t+gq(p.id),0);
+          return(
+            <div key={cat.id} style={{marginBottom:8,borderRadius:14,overflow:'hidden',boxShadow:'0 2px 8px rgba(0,0,0,0.1)'}}>
+              <div onClick={()=>setOc(isO?null:cat.id)} style={{background:cat.color,padding:'13px 14px',display:'flex',alignItems:'center',justifyContent:'space-between',cursor:'pointer',userSelect:'none'}}>
+                <span style={{color:'#fff',fontWeight:700,fontSize:15}}>{cat.name}</span>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  {cq>0&&<span style={{background:'rgba(255,255,255,0.25)',color:'#fff',borderRadius:999,padding:'3px 10px',fontSize:10,fontWeight:700}}>{cq} en pedido</span>}
+                  <span style={{color:'rgba(255,255,255,0.85)',fontSize:10}}>{isO?'▲':'▼'}</span>
+                </div>
+              </div>
+              {isO&&(
+                <div style={{background:C.sf,padding:'8px',border:`1px solid ${C.si}`,borderTop:'none',borderBottomLeftRadius:14,borderBottomRightRadius:14}}>
+                  {ps.length===0
+                    ?<p style={{textAlign:'center',color:C.txL,fontSize:11,padding:'14px 0'}}>Sin productos en esta categoría</p>
+                    :<div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                      {ps.map(p=>{
+                        const q=gq(p.id);const ac=p.ac||C.cu;
+                        return(
+                          <div key={p.id} onClick={()=>d({t:'ADD',p})} style={{flex:'0 0 calc(50% - 3px)',background:C.sf,borderRadius:11,overflow:'hidden',border:`${q>0?2.5:1.5}px solid ${q>0?ac:C.si}`,cursor:'pointer',boxShadow:'0 1px 4px rgba(0,0,0,0.05)',transition:'border-color .15s'}}>
+                            <div style={{height:70,background:p.bg,position:'relative'}}>
+                              <Av n={p.n} bg={p.bg} ac={ac} sz={21}/>
+                              {q>0&&<div style={{position:'absolute',top:5,right:5,background:ac,color:'#fff',borderRadius:999,minWidth:19,height:19,display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:900,border:'2px solid #fff'}}>{q}</div>}
+                            </div>
+                            <div style={{padding:'5px 8px 3px'}}>
+                              <div style={{fontSize:11,fontWeight:700,color:C.tx,lineHeight:1.3}}>{p.n}</div>
+                              <div style={{fontSize:13,fontWeight:700,color:ac}}>{fmt(p.p)}</div>
+                            </div>
+                            <div style={{background:ac,padding:'6px 0',textAlign:'center'}}>
+                              <span style={{color:'#fff',fontWeight:900,fontSize:9,letterSpacing:.5}}>{q>0?'+ AGREGAR OTRO':'+ AGREGAR'}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  }
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <div style={{height:6}}/>
+      </div>
+
+      {/* Barra inferior */}
+      <div style={{background:C.g,borderTop:`2px solid ${C.cu}`,padding:'10px 14px',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}>
+        {cc===0
+          ?<span style={{color:C.si,fontSize:11,fontWeight:600,flex:1,textAlign:'center'}}>Toque una categoría para ver productos</span>
+          :<>
+            <div>
+              <div style={{color:C.si,fontSize:10,fontWeight:600}}>{cc} {cc===1?'producto':'productos'}</div>
+              <div style={{color:C.cr,fontSize:20,fontWeight:700,fontFamily:'Georgia,serif'}}>{fmt(ct)}</div>
+            </div>
+            <button onClick={()=>om({type:'cobro',cart,cartTotal:ct})} style={{background:C.cu,color:C.cr,border:`2px solid ${C.cuD}`,borderRadius:12,padding:'11px 20px',fontWeight:900,fontSize:14,letterSpacing:1.2,cursor:'pointer',boxShadow:'0 4px 12px rgba(0,0,0,0.2)'}}>COBRAR</button>
+          </>
+        }
+      </div>
+    </div>
+  );
+}
+
+/* ── Modal COBRAR ─────────────────────────── */
+function CobroModal({cart,cartTotal,onClose,dispatch}){
+  const[step,setStep]=useState('resumen');
+  const[ef,setEf]=useState('');
+  const efN=parseFloat(ef)||0;
+  const trN=Math.max(0,cartTotal-efN);
+  const mOk=efN>0&&efN<cartTotal;
+  const pay=m=>{dispatch({t:'SALE',m});onClose();};
+
+  const X=<button onClick={onClose} style={{background:C.sa,border:`1px solid ${C.br}`,borderRadius:999,width:30,height:30,cursor:'pointer',fontSize:14,fontWeight:900,color:C.txM,lineHeight:1,flexShrink:0}}>✕</button>;
+  const TotalBox=()=><div style={{background:C.g,borderRadius:12,padding:'12px 15px',marginTop:10,marginBottom:14,display:'flex',justifyContent:'space-between',alignItems:'center',border:`1px solid ${C.cu}`}}>
+    <span style={{color:C.si,fontSize:10,fontWeight:700,letterSpacing:1.2}}>TOTAL</span>
+    <span style={{color:C.cr,fontSize:22,fontWeight:700,fontFamily:'Georgia,serif'}}>{fmt(cartTotal)}</span>
+  </div>;
+
+  return(
+    <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.65)',display:'flex',flexDirection:'column',justifyContent:'flex-end',zIndex:200}}>
+      <div style={{background:C.sf,borderTopLeftRadius:22,borderTopRightRadius:22,padding:'18px 18px 24px',borderTop:`3px solid ${C.cu}`,maxHeight:'90%',overflowY:'auto'}}>
+
+        {step==='resumen'&&<>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+            <span style={{fontSize:17,fontWeight:700,fontFamily:'Georgia,serif',color:C.tx}}>Revisión del pedido</span>{X}
+          </div>
+          <p style={{color:C.txL,fontSize:11,marginBottom:12}}>Ajuste cantidades si es necesario</p>
+          {cart.map(i=>{const ac=i.ac||C.cu;return(
+            <div key={i.id} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 0',borderBottom:`1px solid ${C.dv}`}}>
+              <div style={{width:44,height:44,borderRadius:8,overflow:'hidden',flexShrink:0}}><Av n={i.n} bg={i.bg} ac={ac} sz={13}/></div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:12,fontWeight:700,color:C.tx}}>{i.n}</div>
+                <div style={{fontSize:12,fontWeight:700,color:ac}}>{fmt(i.p*i.q)}</div>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:4}}>
+                <button onClick={()=>dispatch({t:'Q',id:i.id,q:i.q-1})} style={{width:30,height:30,borderRadius:999,background:C.rmD,border:'none',color:'#fff',fontWeight:900,fontSize:19,cursor:'pointer',lineHeight:1}}>−</button>
+                <span style={{fontSize:15,fontWeight:700,minWidth:20,textAlign:'center'}}>{i.q}</span>
+                <button onClick={()=>dispatch({t:'Q',id:i.id,q:i.q+1})} style={{width:30,height:30,borderRadius:999,background:ac,border:'none',color:'#fff',fontWeight:900,fontSize:19,cursor:'pointer',lineHeight:1}}>+</button>
+              </div>
+            </div>
+          );})}
+          <TotalBox/>
+          <button onClick={()=>setStep('pago')} style={{width:'100%',background:C.cu,color:C.cr,border:`2px solid ${C.cuD}`,borderRadius:12,padding:'13px 0',fontWeight:700,fontSize:14,cursor:'pointer',marginBottom:8}}>Continuar a cobrar</button>
+          <button onClick={onClose} style={{width:'100%',background:C.sa,color:C.txM,border:`2px solid ${C.br}`,borderRadius:12,padding:'11px 0',fontWeight:700,fontSize:13,cursor:'pointer'}}>Regresar</button>
+        </>}
+
+        {step==='pago'&&<>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+            <span style={{fontSize:17,fontWeight:700,fontFamily:'Georgia,serif',color:C.tx}}>¿Cómo va a pagar?</span>{X}
+          </div>
+          <TotalBox/>
+          <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:10}}>
+            {[['Efectivo',C.gn],['Transferencia',C.st],['Mixto',C.cuD]].map(([l,col])=>(
+              <button key={l} onClick={()=>l==='Mixto'?setStep('mixto'):pay(l)} style={{background:col,color:'#fff',border:'none',borderRadius:14,padding:'18px 0',fontWeight:700,fontSize:16,cursor:'pointer'}}>{l}</button>
+            ))}
+          </div>
+          <button onClick={()=>setStep('resumen')} style={{width:'100%',background:C.sa,color:C.txM,border:`2px solid ${C.br}`,borderRadius:12,padding:'11px 0',fontWeight:700,fontSize:13,cursor:'pointer'}}>Volver al resumen</button>
+        </>}
+
+        {step==='mixto'&&<>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+            <span style={{fontSize:17,fontWeight:700,fontFamily:'Georgia,serif',color:C.tx}}>Pago mixto</span>{X}
+          </div>
+          <TotalBox/>
+          <label style={{fontSize:10,fontWeight:700,color:C.txM,letterSpacing:1.5}}>CUÁNTO PAGA EN EFECTIVO</label>
+          <input type="number" value={ef} onChange={e=>setEf(e.target.value)} placeholder="Ej: 5000" style={{width:'100%',background:C.sa,border:`2px solid ${C.cu}`,borderRadius:10,padding:'11px 14px',fontSize:18,fontWeight:700,color:C.tx,marginTop:6,marginBottom:10}}/>
+          {mOk&&<div style={{background:C.sa,borderRadius:10,padding:13,border:`1px solid ${C.si}`,marginBottom:10}}>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+              <span style={{fontSize:12,fontWeight:700,color:C.txM}}>Efectivo</span>
+              <span style={{fontSize:13,fontWeight:700,color:C.gn}}>{fmt(efN)}</span>
+            </div>
+            <div style={{height:1,background:C.dv,marginBottom:8}}/>
+            <div style={{display:'flex',justifyContent:'space-between'}}>
+              <span style={{fontSize:12,fontWeight:700,color:C.txM}}>Transferencia</span>
+              <span style={{fontSize:13,fontWeight:700,color:C.st}}>{fmt(trN)}</span>
+            </div>
+          </div>}
+          <button onClick={()=>mOk&&pay(`Mixto (Ef: ${fmt(efN)} / Tr: ${fmt(trN)})`)} style={{width:'100%',background:C.cuD,color:'#fff',border:'none',borderRadius:12,padding:'13px 0',fontWeight:700,fontSize:14,cursor:'pointer',marginBottom:8,opacity:mOk?1:0.4}}>Confirmar pago mixto</button>
+          <button onClick={()=>setStep('pago')} style={{width:'100%',background:C.sa,color:C.txM,border:`2px solid ${C.br}`,borderRadius:12,padding:'11px 0',fontWeight:700,fontSize:13,cursor:'pointer'}}>Volver</button>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+/* ── Pantalla HISTORIAL ───────────────────── */
+function HistoryScreen({s,d,om}){
+  const{sales}=s;
+  const total=sales.reduce((t,v)=>t+v.total,0);
+  const pc=m=>m?.startsWith('Mixto')?C.cuD:m==='Efectivo'?C.gn:m==='Transferencia'?C.st:C.gn;
+  const pl=m=>m?.startsWith('Mixto')?'Mixto':m||'Efectivo';
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.bg}}>
+      <div style={{background:C.g,padding:'12px 16px 14px',borderBottom:`2px solid ${C.cu}`,flexShrink:0}}>
+        <div style={{color:C.cr,fontSize:18,fontWeight:700,fontFamily:'Georgia,serif'}}>Historial de ventas</div>
+        <div style={{color:C.si,fontSize:11,marginTop:3}}>{sales.length} {sales.length===1?'venta':'ventas'} · {fmt(total)}</div>
+      </div>
+      <div style={{flex:1,overflowY:'auto',padding:10,minHeight:0}}>
+        {sales.length===0
+          ?<div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',gap:8,padding:32}}>
+              <span style={{fontSize:18,fontWeight:700,color:C.tx,fontFamily:'Georgia,serif'}}>Sin ventas aún</span>
+              <span style={{fontSize:12,color:C.txL,textAlign:'center'}}>Las ventas completadas aparecerán aquí</span>
+            </div>
+          :sales.map(sale=>(
+            <div key={sale.id} onClick={()=>om({type:'sale',sale,pc,pl})} style={{background:C.sf,borderRadius:14,padding:13,marginBottom:10,border:`1px solid ${C.si}`,cursor:'pointer',boxShadow:'0 2px 6px rgba(0,0,0,0.06)'}}>
+              <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:5,marginBottom:5}}>
+                <span style={{fontSize:10,color:C.txM,fontWeight:600,flex:1}}>{fmtD(sale.date)}</span>
+                <span style={{background:pc(sale.method),color:'#fff',borderRadius:999,padding:'3px 10px',fontSize:9,fontWeight:700,flexShrink:0}}>{pl(sale.method)}</span>
+              </div>
+              <div style={{fontSize:10,color:C.txL,marginBottom:8,lineHeight:1.7}}>{sale.items.map(i=>i.n).join(' · ')}</div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:`1px solid ${C.dv}`,paddingTop:8}}>
+                <span style={{background:C.cuL,border:`1px solid ${C.cu}`,color:C.cuD,borderRadius:999,padding:'3px 10px',fontSize:9,fontWeight:700}}>{sale.ct} unidades</span>
+                <span style={{fontSize:18,fontWeight:700,color:C.cu,fontFamily:'Georgia,serif'}}>{fmt(sale.total)}</span>
+              </div>
+              <div style={{fontSize:9,color:C.st,fontWeight:700,marginTop:4}}>Toque para ver y editar</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  );
+}
+
+function SaleModal({sale,pc,pl,d,onClose}){
+  return(
+    <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.65)',display:'flex',flexDirection:'column',justifyContent:'flex-end',zIndex:200}}>
+      <div style={{background:C.sf,borderTopLeftRadius:22,borderTopRightRadius:22,padding:'18px 18px 24px',borderTop:`3px solid ${C.cu}`,maxHeight:'88%',display:'flex',flexDirection:'column'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
+          <div>
+            <div style={{fontSize:17,fontWeight:700,fontFamily:'Georgia,serif',color:C.tx}}>Detalle de venta</div>
+            <div style={{fontSize:10,color:C.txL,marginTop:2}}>{fmtD(sale.date)}</div>
+            <span style={{display:'inline-block',background:pc(sale.method),color:'#fff',borderRadius:999,padding:'3px 10px',fontSize:9,fontWeight:700,marginTop:5}}>{pl(sale.method)}</span>
+          </div>
+          <button onClick={onClose} style={{background:C.sa,border:`1px solid ${C.br}`,borderRadius:8,padding:'7px 14px',cursor:'pointer',fontWeight:700,fontSize:12,color:C.txM}}>Cerrar</button>
+        </div>
+        <div style={{flex:1,overflowY:'auto',minHeight:0}}>
+          {sale.items.map(i=>{const ac=i.ac||C.cu;return(
+            <div key={i.id} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 0',borderBottom:`1px solid ${C.dv}`}}>
+              <div style={{width:44,height:44,borderRadius:8,overflow:'hidden',flexShrink:0}}><Av n={i.n} bg={i.bg} ac={ac} sz={13}/></div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:12,fontWeight:700,color:C.tx}}>{i.n}</div>
+                <div style={{fontSize:10,color:C.txL}}>{fmt(i.p)} c/u</div>
+                <div style={{fontSize:12,fontWeight:700,color:ac}}>{fmt(i.p*i.q)}</div>
+              </div>
+              <span style={{fontSize:14,fontWeight:700,color:C.tx,minWidth:20,textAlign:'center'}}>{i.q}</span>
+            </div>
+          );})}
+        </div>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:`2px solid ${C.dv}`,paddingTop:12,marginTop:10}}>
+          <div>
+            <div style={{fontSize:9,color:C.txL,letterSpacing:1.5,fontWeight:700}}>TOTAL</div>
+            <div style={{fontSize:24,fontWeight:700,color:C.cu,fontFamily:'Georgia,serif'}}>{fmt(sale.total)}</div>
+          </div>
+          <button onClick={()=>{d({t:'DS',id:sale.id});onClose();}} style={{background:C.rmL,color:C.rmD,border:`1px solid ${C.rmD}`,borderRadius:10,padding:'10px 16px',fontWeight:700,fontSize:12,cursor:'pointer'}}>Eliminar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Pantalla ADMIN ───────────────────────── */
+const PCOLS=[{a:'#A56A43',c:'#F5EFE6'},{a:'#6B3F24',c:'#EDE0D0'},{a:'#C0392B',c:'#FAE8E8'},{a:'#D4700A',c:'#FEF0E0'},{a:'#2E7D4F',c:'#E8F5EC'},{a:'#5E6F7C',c:'#EDF0F2'},{a:'#6D28D9',c:'#F0EBF9'},{a:'#2563EB',c:'#E3EAF8'}];
+const CCOLS=['#A56A43','#C0392B','#2E7D4F','#5E6F7C','#6D28D9','#7B3F8C','#D4700A','#4A5568'];
+
+function AdminScreen({s,d,om}){
+  const{prods,cats}=s;
+  const[tab,setTab]=useState('p');
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.bg}}>
+      <div style={{background:C.g,padding:'12px 16px 14px',borderBottom:`2px solid ${C.cu}`,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <div>
+          <div style={{color:C.cr,fontSize:18,fontWeight:700,fontFamily:'Georgia,serif'}}>Administrador</div>
+          <div style={{color:C.si,fontSize:11,marginTop:2}}>{prods.length} productos · {cats.length} categorías</div>
+        </div>
+        <button onClick={()=>om({type:tab==='p'?'prod':'cat'})} style={{background:C.cu,border:`2px solid ${C.cuD}`,color:C.cr,borderRadius:999,width:34,height:34,fontSize:24,fontWeight:300,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',lineHeight:1}}>+</button>
+      </div>
+      <div style={{display:'flex',background:C.sf,borderBottom:`2px solid ${C.si}`,flexShrink:0}}>
+        {[['p',`Productos (${prods.length})`],['c',`Categorías (${cats.length})`]].map(([k,l])=>(
+          <div key={k} onClick={()=>setTab(k)} style={{flex:1,padding:'12px 0',textAlign:'center',borderBottom:`3px solid ${tab===k?C.cu:'transparent'}`,cursor:'pointer',fontSize:11,fontWeight:700,color:tab===k?C.cu:C.txL}}>{l}</div>
+        ))}
+      </div>
+      <div style={{flex:1,overflowY:'auto',padding:10,minHeight:0}}>
+        {tab==='p'&&prods.map(p=>{
+          const cat=cats.find(c=>c.id===p.c);
+          return(
+            <div key={p.id} style={{display:'flex',alignItems:'center',background:C.sf,borderRadius:12,marginBottom:8,overflow:'hidden',border:`1px solid ${C.si}`,boxShadow:'0 1px 4px rgba(0,0,0,0.05)'}}>
+              <div style={{width:64,height:64,flexShrink:0}}><Av n={p.n} bg={p.bg} ac={p.ac} sz={18}/></div>
+              <div style={{flex:1,padding:'8px 10px'}}>
+                <div style={{fontSize:12,fontWeight:700,color:C.tx}}>{p.n}</div>
+                <div style={{display:'flex',alignItems:'center',gap:6,marginTop:4,flexWrap:'wrap'}}>
+                  {cat&&<span style={{background:cat.color+'22',border:`1px solid ${cat.color+'55'}`,color:cat.color,borderRadius:999,padding:'2px 8px',fontSize:9,fontWeight:700}}>{cat.name}</span>}
+                  <span style={{fontSize:12,fontWeight:700,color:p.ac||C.cu}}>{fmt(p.p)}</span>
+                </div>
+              </div>
+              <div style={{display:'flex',flexDirection:'column',gap:5,padding:'8px'}}>
+                <button onClick={()=>om({type:'prod',prod:p})} style={{background:C.stL,border:`1px solid ${C.st}`,color:C.st,borderRadius:7,padding:'5px 10px',fontSize:9,fontWeight:700,cursor:'pointer'}}>Editar</button>
+                <button onClick={()=>d({t:'DP',id:p.id})} style={{background:C.rmL,border:`1px solid ${C.rmD}`,color:C.rmD,borderRadius:7,padding:'5px 10px',fontSize:9,fontWeight:700,cursor:'pointer'}}>Borrar</button>
+              </div>
+            </div>
+          );
+        })}
+        {tab==='c'&&cats.map(cat=>{
+          const n=prods.filter(p=>p.c===cat.id).length;
+          return(
+            <div key={cat.id} style={{display:'flex',alignItems:'center',background:C.sf,borderRadius:12,marginBottom:8,border:`1px solid ${C.si}`,padding:'12px 14px',boxShadow:'0 1px 4px rgba(0,0,0,0.05)'}}>
+              <div style={{width:18,height:18,borderRadius:9,background:cat.color,marginRight:12,flexShrink:0}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,fontWeight:700,color:C.tx}}>{cat.name}</div>
+                <div style={{fontSize:10,color:C.txL}}>{n} {n===1?'producto':'productos'}</div>
+              </div>
+              <button onClick={()=>d({t:'DC',id:cat.id})} style={{background:C.rmL,border:`1px solid ${C.rmD}`,color:C.rmD,borderRadius:7,padding:'5px 10px',fontSize:9,fontWeight:700,cursor:'pointer'}}>Borrar</button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ProdForm({prod,cats,d,onClose}){
+  const isE=!!prod?.id;
+  const[nm,setNm]=useState(prod?.n||'');
+  const[pr,setPr]=useState(prod?.p?.toString()||'');
+  const[cat,setCat]=useState(prod?.c||cats[0]?.id||'');
+  const[ac,setAc]=useState(prod?.ac||'#A56A43');
+  const[bg,setBg]=useState(prod?.bg||'#F5EFE6');
+  const save=()=>{
+    if(!nm.trim())return;
+    const p2=parseFloat(pr);
+    if(isNaN(p2)||p2<=0)return;
+    if(!cat)return;
+    const data={n:nm.trim(),p:p2,c:cat,ac,bg};
+    if(isE)d({t:'UP',p:{...prod,...data}});
+    else d({t:'AP',p:data});
+    onClose();
+  };
+  return(
+    <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.65)',display:'flex',flexDirection:'column',justifyContent:'flex-end',zIndex:200}}>
+      <div style={{background:C.sf,borderTopLeftRadius:22,borderTopRightRadius:22,padding:'18px 18px 24px',borderTop:`3px solid ${C.cu}`,maxHeight:'92%',overflowY:'auto'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+          <span style={{fontSize:18,fontWeight:700,fontFamily:'Georgia,serif',color:C.tx}}>{isE?'Editar Producto':'Nuevo Producto'}</span>
+          <button onClick={onClose} style={{background:C.sa,border:`1px solid ${C.br}`,borderRadius:999,width:30,height:30,cursor:'pointer',fontSize:14,fontWeight:900,color:C.txM,lineHeight:1}}>✕</button>
+        </div>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>NOMBRE</label>
+        <input value={nm} onChange={e=>setNm(e.target.value)} placeholder="Ej: Coca-Cola 350ml" maxLength={40}
+          style={{width:'100%',background:C.sa,border:`2px solid ${C.si}`,borderRadius:10,padding:'11px 14px',fontSize:15,fontWeight:600,color:C.tx,marginTop:6,marginBottom:14}}/>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>PRECIO</label>
+        <input type="number" value={pr} onChange={e=>setPr(e.target.value)} placeholder="Ej: 3000"
+          style={{width:'100%',background:C.sa,border:`2px solid ${C.si}`,borderRadius:10,padding:'11px 14px',fontSize:15,fontWeight:600,color:C.tx,marginTop:6,marginBottom:14}}/>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>CATEGORÍA</label>
+        <div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:6,marginBottom:14}}>
+          {cats.map(c=><div key={c.id} onClick={()=>setCat(c.id)} style={{padding:'6px 12px',borderRadius:999,border:`2px solid ${cat===c.id?c.color:C.si}`,background:cat===c.id?c.color:C.sf,color:cat===c.id?'#fff':C.txM,fontSize:10,fontWeight:700,cursor:'pointer'}}>{c.name}</div>)}
+        </div>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>COLOR DE TARJETA</label>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:6,marginBottom:16}}>
+          {PCOLS.map(opt=><div key={opt.a} onClick={()=>{setAc(opt.a);setBg(opt.c);}} style={{width:38,height:38,borderRadius:999,background:opt.a,border:`3px solid ${ac===opt.a?C.g:'transparent'}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            {ac===opt.a&&<span style={{color:'#fff',fontWeight:900,fontSize:15}}>✓</span>}
+          </div>)}
+        </div>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>VISTA PREVIA</label>
+        <div style={{display:'flex',alignItems:'center',background:bg,borderRadius:12,overflow:'hidden',border:`2px solid ${ac}`,marginTop:6,marginBottom:18}}>
+          <div style={{width:70,height:70,flexShrink:0}}><Av n={nm||'Nuevo'} bg={bg} ac={ac} sz={20}/></div>
+          <div style={{flex:1,padding:'0 14px'}}>
+            <div style={{fontSize:12,fontWeight:700,color:C.tx}}>{nm||'Nombre del producto'}</div>
+            <div style={{fontSize:16,fontWeight:700,color:ac}}>{fmt(parseFloat(pr)||0)}</div>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:10}}>
+          <button onClick={onClose} style={{flex:1,background:C.sa,border:`2px solid ${C.si}`,borderRadius:10,padding:'12px 0',fontWeight:700,fontSize:12,color:C.txM,cursor:'pointer'}}>Cancelar</button>
+          <button onClick={save} style={{flex:2,background:C.cu,border:`2px solid ${C.cuD}`,borderRadius:10,padding:'12px 0',fontWeight:700,fontSize:12,color:C.cr,cursor:'pointer'}}>{isE?'Guardar cambios':'Agregar producto'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CatForm({d,onClose}){
+  const[nm,setNm]=useState('');
+  const[color,setColor]=useState('#A56A43');
+  const save=()=>{if(!nm.trim())return;d({t:'AC',c:{name:nm.trim(),color}});onClose();};
+  return(
+    <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.65)',display:'flex',flexDirection:'column',justifyContent:'flex-end',zIndex:200}}>
+      <div style={{background:C.sf,borderTopLeftRadius:22,borderTopRightRadius:22,padding:'18px 18px 28px',borderTop:`3px solid ${C.cu}`}}>
+        <span style={{fontSize:18,fontWeight:700,fontFamily:'Georgia,serif',color:C.tx,display:'block',marginBottom:18}}>Nueva Categoría</span>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>NOMBRE</label>
+        <input value={nm} onChange={e=>setNm(e.target.value)} placeholder="Ej: Bebidas calientes" maxLength={30}
+          style={{width:'100%',background:C.sa,border:`2px solid ${C.cu}`,borderRadius:10,padding:'11px 14px',fontSize:16,fontWeight:600,color:C.tx,marginTop:6,marginBottom:16}}/>
+        <label style={{fontSize:10,fontWeight:700,color:C.st,letterSpacing:1.5}}>COLOR</label>
+        <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:6,marginBottom:22}}>
+          {CCOLS.map(col=><div key={col} onClick={()=>setColor(col)} style={{width:44,height:44,borderRadius:22,background:col,border:`3px solid ${color===col?C.g:'transparent'}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            {color===col&&<span style={{color:'#fff',fontWeight:900,fontSize:18}}>✓</span>}
+          </div>)}
+        </div>
+        <div style={{display:'flex',gap:10}}>
+          <button onClick={onClose} style={{flex:1,background:C.sa,border:`2px solid ${C.si}`,borderRadius:10,padding:'13px 0',fontWeight:700,fontSize:12,color:C.txM,cursor:'pointer'}}>Cancelar</button>
+          <button onClick={save} style={{flex:2,background:C.cu,border:`2px solid ${C.cuD}`,borderRadius:10,padding:'13px 0',fontWeight:700,fontSize:12,color:C.cr,cursor:'pointer'}}>Guardar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Modal Hub ────────────────────────────── */
+function ModalHub({modal,onClose,s,d}){
+  if(!modal)return null;
+  const{type,...r}=modal;
+  if(type==='cobro') return <CobroModal cart={r.cart} cartTotal={r.cartTotal} onClose={onClose} dispatch={d}/>;
+  if(type==='sale')  return <SaleModal sale={r.sale} pc={r.pc} pl={r.pl} d={d} onClose={onClose}/>;
+  if(type==='prod')  return <ProdForm prod={r.prod||null} cats={s.cats} d={d} onClose={onClose}/>;
+  if(type==='cat')   return <CatForm d={d} onClose={onClose}/>;
+  return null;
+}
+
+/* ── Tab Bar ──────────────────────────────── */
+function TabBar({tab,setTab,cc}){
+  return(
+    <div style={{background:C.g,borderTop:'1px solid #444',height:58,display:'flex',alignItems:'center',padding:'0 6px',flexShrink:0}}>
+      {[['sales','Vender',cc],['history','Historial',0],['admin','Admin',0]].map(([k,l,badge])=>(
+        <div key={k} onClick={()=>setTab(k)} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'6px 8px',borderRadius:10,margin:'0 4px',background:tab===k?'#3A3A3A':'transparent',cursor:'pointer',position:'relative'}}>
+          <span style={{fontSize:11,fontWeight:700,color:tab===k?C.cu:C.si}}>{l}</span>
+          {badge>0&&<div style={{position:'absolute',top:2,right:2,background:C.rm,color:'#fff',borderRadius:999,minWidth:16,height:16,display:'flex',alignItems:'center',justifyContent:'center',fontSize:9,fontWeight:900,border:`2px solid ${C.g}`,padding:'0 2px'}}>{badge}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ── App dentro del celular ───────────────── */
+function AppInPhone(){
+  const[state,dispatch]=useReducer(reducer,IS);
+  const[tab,setTab]=useState('sales');
+  const[modal,setModal]=useState(null);
+  const cc=state.cart.reduce((t,i)=>t+i.q,0);
+  const screens={
+    sales:<SalesScreen s={state} d={dispatch} om={setModal}/>,
+    history:<HistoryScreen s={state} d={dispatch} om={setModal}/>,
+    admin:<AdminScreen s={state} d={dispatch} om={setModal}/>,
+  };
+  return(
+    <div style={{width:'100%',height:'100%',position:'relative',display:'flex',flexDirection:'column',background:C.bg}}>
+      <div style={{flex:1,overflow:'hidden',minHeight:0,position:'relative'}}>
+        <div style={{position:'absolute',inset:0,overflow:'hidden'}}>
+          {screens[tab]}
+        </div>
+      </div>
+      <TabBar tab={tab} setTab={setTab} cc={cc}/>
+      {modal&&<div style={{position:'absolute',inset:0,zIndex:100}}>
+        <ModalHub modal={modal} onClose={()=>setModal(null)} s={state} d={dispatch}/>
+      </div>}
+    </div>
+  );
+}
+
+/* ── Portfolio Page ───────────────────────── */
+function Portfolio(){
+  const features=[
+    'Catálogo por categorías con acordeón interactivo',
+    'Carrito en tiempo real con badge contador',
+    'Cobro: Efectivo, Transferencia o Pago Mixto',
+    'Historial de ventas con detalle por operación',
+    'CRUD de productos con vista previa en vivo',
+    'Gestión de categorías con color personalizado',
+    'Diseño accesible para usuarios no técnicos',
+    'Arquitectura Context API + useReducer',
+  ];
+  const tech=['React Native 0.74','Expo SDK 51','Context API + useReducer','expo-image-picker','React Navigation 6'];
+  return(
+    <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'center',gap:40,width:'100%',maxWidth:880,margin:'0 auto'}}>
+
+      {/* Info */}
+      <div style={{flex:'0 1 300px',minWidth:240}}>
+        <div style={{display:'inline-block',background:'rgba(165,106,67,0.18)',border:'1px solid #A56A43',borderRadius:999,padding:'5px 16px',marginBottom:14}}>
+          <span style={{color:'#A56A43',fontSize:10,fontWeight:700,letterSpacing:2}}>ARKAN Z · PORTAFOLIO</span>
+        </div>
+        <h1 style={{color:'#F5EFE6',fontSize:30,fontWeight:700,fontFamily:'Georgia,serif',margin:'0 0 8px',letterSpacing:-0.5}}>Mi Tienda POS</h1>
+        <p style={{color:'#999',fontSize:13,margin:'0 0 22px',lineHeight:1.7}}>App de punto de venta para tiendas de barrio. Diseñada para ser usada por personas mayores con poca experiencia tecnológica. Construida con React Native + Expo.</p>
+        <div style={{marginBottom:22}}>
+          {features.map((f,i)=>(
+            <div key={i} style={{display:'flex',alignItems:'flex-start',gap:10,marginBottom:9}}>
+              <div style={{width:17,height:17,borderRadius:999,background:'rgba(165,106,67,0.2)',border:'1px solid #A56A43',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}>
+                <span style={{color:'#A56A43',fontSize:8,fontWeight:900}}>✓</span>
+              </div>
+              <span style={{color:'#ccc',fontSize:12,lineHeight:1.6}}>{f}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{background:'rgba(255,255,255,0.04)',borderRadius:12,border:'1px solid rgba(255,255,255,0.08)',padding:'14px 16px'}}>
+          <div style={{color:'#555',fontSize:9,letterSpacing:2,marginBottom:9,fontWeight:700}}>STACK TECNOLÓGICO</div>
+          {tech.map(t=><div key={t} style={{color:'#aaa',fontSize:12,marginBottom:4}}>· {t}</div>)}
+        </div>
+      </div>
+
+      {/* Celular */}
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
+        {/* Marco del celular */}
+        <div style={{width:300,height:630,background:'#0D0D0D',borderRadius:46,padding:'11px 5px',boxShadow:'0 28px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.09), inset 0 0 0 2px rgba(255,255,255,0.04)',position:'relative',flexShrink:0}}>
+          {/* Notch */}
+          <div style={{position:'absolute',top:11,left:'50%',transform:'translateX(-50%)',width:80,height:22,background:'#0D0D0D',borderRadius:11,zIndex:10}}/>
+          {/* Botón lateral */}
+          <div style={{position:'absolute',top:120,right:-3,width:3,height:36,background:'#2A2A2A',borderRadius:2}}/>
+          <div style={{position:'absolute',top:170,right:-3,width:3,height:22,background:'#2A2A2A',borderRadius:2}}/>
+          <div style={{position:'absolute',top:120,left:-3,width:3,height:26,background:'#2A2A2A',borderRadius:2}}/>
+          <div style={{position:'absolute',top:155,left:-3,width:3,height:26,background:'#2A2A2A',borderRadius:2}}/>
+          {/* Pantalla */}
+          <div style={{width:'100%',height:'100%',borderRadius:38,overflow:'hidden',position:'relative'}}>
+            <AppInPhone/>
+          </div>
+        </div>
+        <p style={{color:'#444',fontSize:11,textAlign:'center'}}>Demo interactivo · Prueba todas las funciones</p>
+      </div>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Portfolio/>);
+</script>
+</body>
+</html>

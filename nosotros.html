@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="ARKANZ — Desarrollo de software completo."><title>ARKANZ — Nosotros</title><link rel="icon" type="image/png" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Source+Sans+3:opsz,wght@8..125,300;8..125,400;8..125,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/estilos.css"><style>
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.about-card{background:var(--sur);border-radius:16px;padding:40px;border:1px solid var(--bdr);position:relative;overflow:hidden}
+.about-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cu),var(--st))}
+.about-monogram{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,var(--cu-d),var(--cu));display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:20px;color:#fff;margin-bottom:18px;letter-spacing:.04em}
+.about-card h3{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--tx);margin-bottom:10px;letter-spacing:.01em}
+.about-card p{font-size:15px;color:var(--tx2);line-height:1.65}
+.about-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.about-tag{background:var(--bg);border:1px solid var(--bst);color:var(--st);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;padding:4px 12px;border-radius:4px;letter-spacing:.06em;text-transform:uppercase}
+.about-features{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+.feat{background:var(--sur);border-radius:10px;padding:20px;border:1px solid var(--bdr);transition:border-color .25s,box-shadow .25s}
+.feat:hover{border-color:var(--bcu);box-shadow:var(--sh)}
+.feat-line{width:28px;height:2px;background:var(--cu);margin-bottom:12px;border-radius:1px}
+.feat h4{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.feat p{font-size:13px;color:var(--tx2);line-height:1.55}
+.valores-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.valor{padding:28px;border-radius:12px;border:1px solid var(--bdr);transition:border-color .3s,box-shadow .3s}
+.valor:hover{border-color:var(--bcu);box-shadow:var(--sh-h)}
+.valor-num{font-family:'Rajdhani',sans-serif;font-size:44px;font-weight:700;color:rgba(196,122,64,.1);line-height:1;margin-bottom:10px}
+.valor h3{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--tx);margin-bottom:8px}
+.valor p{font-size:14px;color:var(--tx2);line-height:1.65}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.about-features{grid-template-columns:1fr}.valores-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.valores-grid{grid-template-columns:1fr}}
+</style></head><body><nav id="navbar"><a href="index.html" class="nav-logo"><img src="img/logo.png" alt="ARKANZ"><span class="nav-logo-text">ARKANZ</span></a><ul class="nav-links"><li><a href="index.html" >Inicio</a></li><li><a href="nosotros.html" class='activo' >Nosotros</a></li><li><a href="proyectos.html" >Proyectos</a></li><li><a href="servicios.html" >Servicios</a></li><li><a href="habilidades.html" >Habilidades</a></li><li><a href="contacto.html" >Contacto</a></li></ul><a href="contacto.html" class="nav-cta">Hablemos</a><button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button></nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobile()">Inicio</a><a href="nosotros.html" class='activo' onclick="closeMobile()">Nosotros</a><a href="proyectos.html" onclick="closeMobile()">Proyectos</a><a href="servicios.html" onclick="closeMobile()">Servicios</a><a href="habilidades.html" onclick="closeMobile()">Habilidades</a><a href="contacto.html" onclick="closeMobile()">Contacto</a></div>
+<div class="page-content">
+<div class="section-wrap">
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="about-card">
+        <div class="about-monogram">AK</div>
+        <!-- ✏ Edita nombre y descripcion -->
+        <h3>Hola, somos ARKANZ</h3>
+        <p>Empresa de desarrollo de software especializada en construir productos digitales completos, desde la arquitectura del servidor hasta la ultima pantalla del usuario.</p>
+        <div class="about-tags">
+          <!-- ✏ Edita tus tags -->
+          <span class="about-tag">Full-Stack</span>
+          <span class="about-tag">Colombia</span>
+          <span class="about-tag">Trabajo remoto</span>
+          <span class="about-tag">Disponibles</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label reveal">Sobre nosotros</div>
+      <h2 class="section-title reveal d1">Tecnologia completa<br>al servicio de tu <em>negocio</em></h2>
+      <!-- ✏ Edita el parrafo -->
+      <p class="section-sub reveal d2">No solo escribimos codigo. Construimos soluciones digitales de extremo a extremo. Backend robusto, frontend impactante, apps moviles y sistemas que escalan contigo.</p>
+      <div class="about-features">
+        <div class="feat reveal d1"><div class="feat-line"></div><h4>Backend solido</h4><p>APIs, bases de datos y arquitecturas escalables.</p></div>
+        <div class="feat reveal d2"><div class="feat-line" style="background:var(--st)"></div><h4>Interfaces de impacto</h4><p>Disenos modernos centrados en el usuario.</p></div>
+        <div class="feat reveal d3"><div class="feat-line"></div><h4>Apps moviles</h4><p>iOS y Android con experiencias nativas.</p></div>
+        <div class="feat reveal d4"><div class="feat-line" style="background:var(--st)"></div><h4>Nube y despliegue</h4><p>Integracion continua y monitoreo en la nube.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="background:var(--sur);padding:80px 6vw">
+  <div style="max-width:1140px;margin:0 auto">
+    <div class="section-label reveal">Nuestros valores</div>
+    <h2 class="section-title reveal d1">Como <em>trabajamos</em></h2>
+    <p class="section-sub reveal d2">Los principios que guian cada linea de codigo que escribimos.</p>
+    <div class="valores-grid">
+      <div class="valor reveal d1"><div class="valor-num">01</div><h3>Calidad ante todo</h3><p>Codigo limpio, revisado y documentado en cada entrega.</p></div>
+      <div class="valor reveal d2"><div class="valor-num">02</div><h3>Comunicacion clara</h3><p>Actualizaciones constantes y total transparencia en cada etapa.</p></div>
+      <div class="valor reveal d3"><div class="valor-num">03</div><h3>Resultados reales</h3><p>Soluciones que generan valor y crecen con tu negocio.</p></div>
+    </div>
+  </div>
+</div>
+</div>
+<footer><div class="footer-inner"><a href="index.html" class="footer-brand"><img src="img/logo.png" alt="ARKANZ"><span class="footer-brand-text">ARKANZ</span></a><span class="footer-copy">2026 ARKANZ — Desarrollo de Software — Colombia</span><div class="footer-links"><a href="index.html">Inicio</a><a href="nosotros.html">Nosotros</a><a href="proyectos.html">Proyectos</a><a href="servicios.html">Servicios</a><a href="contacto.html">Contacto</a><a href="https://github.com/TU-USUARIO" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/TU-PERFIL" target="_blank" rel="noopener">LinkedIn</a></div></div></footer><script src="js/app.js"></script></body></html>

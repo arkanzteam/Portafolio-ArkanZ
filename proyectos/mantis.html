@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MANTIS — Demo Portafolio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{padding-top:44px;background:#0E0A07;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+button,input,select,textarea{font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#F5EFE6}
+::-webkit-scrollbar-thumb{background:#A56A43;border-radius:3px}
+
+.card{background:#fff;border:1px solid #E8E3DC;border-radius:13px;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.btn-p{display:inline-flex;align-items:center;gap:6px;background:#A56A43;color:#F5EFE6;border:none;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-p:hover{background:#6B3F24}
+.btn-p:disabled{opacity:.5;cursor:default}
+.btn-s{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#A56A43;border:1.5px solid #A56A43;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-s:hover{background:#FAF7F3}
+.btn-d{display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-d:hover{background:#b91c1c}
+.btn-g{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#5E6F7C;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-g:hover{background:#F5EFE6;color:#2A2A2A}
+.inp{width:100%;border:1.5px solid #D9D9D9;border-radius:9px;padding:9px 14px;font-size:13px;color:#2A2A2A;background:#fff;transition:border-color .15s}
+.inp:focus{border-color:#A56A43;box-shadow:0 0 0 3px rgba(165,106,67,.12)}
+.sl{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:600;color:#D9D9D9;cursor:pointer;transition:all .15s;border:none;background:transparent;width:100%;letter-spacing:.2px}
+.sl:hover{background:rgba(165,106,67,.18);color:#F5EFE6}
+.sl.active{background:#A56A43;color:#F5EFE6}
+.sl.active:hover{background:#6B3F24}
+.bp{background:#FEF9C3;color:#854D0E;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.bi{background:#DBEAFE;color:#1E40AF;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.bc{background:#DCFCE7;color:#166534;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.br{background:#FEE2E2;color:#991B1B;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade{animation:fadein .2s ease}
+</style>
+</head>
+<body>
+<div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#1A1410;border-bottom:1.5px solid #C47A40;padding:0 24px;height:48px;display:flex;align-items:center;justify-content:space-between;font-family:'Rajdhani',system-ui,sans-serif;">
+  <a href="../proyectos.html" style="display:inline-flex;align-items:center;gap:8px;color:#C47A40;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;">
+    <svg width="16" height="16" fill="none" stroke="#C47A40" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Volver al portafolio
+  </a>
+  <span style="color:rgba(248,246,243,0.35);font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:600;">ARKANZ</span>
+</div>
+<div style="height:48px"></div>
+
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+<script type="text/babel">
+const{useState}=React;
+
+const BRAND='MANTIS';
+const TAGLINE='Gestión inteligente de servicios técnicos';
+
+const C={
+  copper:'#A56A43',copperD:'#6B3F24',copperL:'#F5EFE6',copperXL:'#FAF7F3',
+  slate:'#5E6F7C',dark:'#2A2A2A',darkL:'#3A3A3A',silver:'#D9D9D9',cream:'#F5EFE6',
+  green:'#22C55E',greenD:'#166534',red:'#EF4444',redL:'#FEE2E2',redD:'#991B1B',
+  n800:'#1E293B',n700:'#334155',n600:'#475569',n500:'#64748B',
+  n400:'#94A3B8',n300:'#CBD5E1',n200:'#E2E8F0',n100:'#F1F5F9',n50:'#F8FAFC',
+};
+
+const today=()=>new Date().toISOString().split('T')[0];
+const initials=n=>(n||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+/* ── Icons ───────────────────────────────────── */
+const PH={
+  wifi:['M5 12.55a11 11 0 0114.08 0','M1.42 9a16 16 0 0121.16 0','M8.53 16.11a6 6 0 016.95 0','M12 20h.01'],
+  calendar:['M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z','M16 2v4','M8 2v4','M3 10h18'],
+  plus:['M12 5v14','M5 12h14'],
+  chevR:['M9 18l6-6-6-6'],
+  check:['M20 6L9 17l-5-5'],
+  checkCircle:['M22 11.08V12a10 10 0 11-5.93-9.14','M22 4L12 14.01l-3-3'],
+  logout:['M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4','M16 17l5-5-5-5','M21 12H9'],
+  clock:['M12 22a10 10 0 100-20 10 10 0 000 20z','M12 6v6l4 2'],
+  xCircle:['M22 12a10 10 0 11-20 0 10 10 0 0120 0z','M15 9l-6 6','M9 9l6 6'],
+  eye:['M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z','M12 12a3 3 0 100-6 3 3 0 000 6'],
+  eyeOff:['M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94','M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19','M2 2l20 20'],
+  phone:['M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92'],
+  mail:['M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z','M22 6l-10 7L2 6'],
+  settings:['M12 15a3 3 0 100-6 3 3 0 000 6z','M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z'],
+  wrench:['M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z'],
+  headphones:['M3 18v-6a9 9 0 0118 0v6','M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z'],
+  network:['M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18'],
+  shield:['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z','M9 12l2 2 4-4'],
+};
+const Ic=({n,size=16,color='currentColor',sw=2,style={}})=>{
+  if(n==='mapPin')return <svg width={size}height={size}viewBox="0 0 24 24"fill="none"stroke={color}strokeWidth={sw}strokeLinecap="round"strokeLinejoin="round"style={style}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12"cy="10"r="3"/></svg>;
+  return <svg width={size}height={size}viewBox="0 0 24 24"fill="none"stroke={color}strokeWidth={sw}strokeLinecap="round"strokeLinejoin="round"style={style}>{(PH[n]||[]).map((d,i)=><path key={i}d={d}/>)}</svg>;
+};
+
+/* ── UI ──────────────────────────────────────── */
+const Badge=({status})=>{
+  const m={pending:['bp','Pendiente'],inprogress:['bi','En Proceso'],completed:['bc','Completado'],cancelled:['br','Cancelado']};
+  const[cls,lbl]=m[status]||['bp',status];
+  return <span className={cls}>{lbl}</span>;
+};
+const Modal=({open,onClose,title,children,size='md'})=>{
+  if(!open)return null;
+  const mw={sm:360,md:500}[size];
+  return <div onClick={onClose}style={{position:'absolute',inset:0,background:'rgba(42,42,42,.5)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:100,padding:16}}>
+    <div onClick={e=>e.stopPropagation()}style={{background:'#fff',borderRadius:16,width:'100%',maxWidth:mw,maxHeight:'85%',overflow:'auto',boxShadow:'0 20px 60px rgba(0,0,0,.22)',border:`1px solid ${C.silver}`}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'15px 20px',borderBottom:`1px solid ${C.n200}`}}>
+        <span style={{fontSize:15,fontWeight:700,color:C.dark}}>{title}</span>
+        <button onClick={onClose}style={{background:'none',border:'none',cursor:'pointer',color:C.n400,fontSize:20,lineHeight:1}}>×</button>
+      </div>
+      <div style={{padding:20}}>{children}</div>
+    </div>
+  </div>;
+};
+const Spin=()=><div style={{width:18,height:18,borderRadius:9,border:`2px solid rgba(245,239,230,.3)`,borderTopColor:C.cream,animation:'spin .7s linear infinite'}}/>;
+const Lbl=({children})=><label style={{fontSize:12,fontWeight:600,color:C.n600,display:'block',marginBottom:5}}>{children}</label>;
+const Fg=({children})=><div style={{marginBottom:13}}>{children}</div>;
+const Err=({msg})=>msg?<span style={{fontSize:11,color:C.red,marginTop:3,display:'block'}}>{msg}</span>:null;
+
+/* ── Sidebar (cliente) ───────────────────────── */
+function Sidebar({page,setPage,user,onLogout}){
+  return <div style={{width:210,background:C.dark,display:'flex',flexDirection:'column',height:'100%',flexShrink:0}}>
+    <div style={{padding:'14px 16px',borderBottom:`1px solid ${C.darkL}`,display:'flex',alignItems:'center',gap:10}}>
+      <div style={{width:32,height:32,background:C.copper,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Ic n="wifi"size={16}color={C.cream}/></div>
+      <span style={{fontWeight:900,fontSize:15,color:C.cream,letterSpacing:1.5}}>{BRAND}</span>
+    </div>
+    <div style={{padding:'12px 10px',borderBottom:`1px solid ${C.darkL}`,display:'flex',alignItems:'center',gap:10}}>
+      <div style={{width:34,height:34,borderRadius:17,background:C.copperL,border:`2px solid ${C.copper}`,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,color:C.copperD,fontSize:13,flexShrink:0}}>{initials(user?.name)}</div>
+      <div style={{minWidth:0}}>
+        <div style={{fontSize:12,fontWeight:700,color:C.cream,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{user?.name}</div>
+        <div style={{fontSize:10,color:C.silver}}>Cliente</div>
+      </div>
+    </div>
+    <nav style={{flex:1,padding:'10px 8px'}}>
+      {[['client_appts','calendar','Mis Órdenes'],['client_new','settings','Nueva Orden']].map(([key,icon,lbl])=>
+        <button key={key}className={`sl${page===key?' active':''}`}onClick={()=>setPage(key)}>
+          <Ic n={icon}size={15}color={page===key?C.cream:C.silver}/>{lbl}
+        </button>
+      )}
+    </nav>
+    <div style={{padding:'10px 8px',borderTop:`1px solid ${C.darkL}`}}>
+      <button className="sl"onClick={onLogout}style={{color:'#FC9494'}}><Ic n="logout"size={15}color="#FC9494"/>Cerrar sesión</button>
+    </div>
+  </div>;
+}
+
+/* ── Topbar ──────────────────────────────────── */
+function Topbar({page}){
+  const titles={client_appts:'Mis Órdenes',client_new:'Nueva Orden de Servicio'};
+  return <div style={{height:52,borderBottom:`1px solid ${C.n200}`,background:'#fff',display:'flex',alignItems:'center',padding:'0 20px',flexShrink:0,borderLeft:`3px solid ${C.copper}`}}>
+    <h1 style={{fontSize:15,fontWeight:700,color:C.dark}}>{titles[page]||'Panel'}</h1>
+  </div>;
+}
+
+/* ── Mis Órdenes ─────────────────────────────── */
+function ClientAppts({appts,setAppts,setPage}){
+  const[confirm,setConfirm]=useState(null);
+  const cancel=id=>{setAppts(prev=>prev.map(a=>a.id===id?{...a,status:'cancelled'}:a));setConfirm(null);};
+  return <div className="fade"style={{padding:20,overflow:'auto',flex:1,background:C.n50}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+      <div>
+        <h2 style={{fontSize:18,fontWeight:800,color:C.dark}}>Mis Órdenes</h2>
+        <p style={{fontSize:11,color:C.n500}}>Historial de solicitudes de servicio</p>
+      </div>
+      <button className="btn-p"onClick={()=>setPage('client_new')}><Ic n="plus"size={13}color={C.cream}/>Nueva Orden</button>
+    </div>
+
+    {appts.length===0
+      ?<div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'64px 20px',textAlign:'center'}}>
+          <div style={{width:64,height:64,background:C.copperL,borderRadius:16,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:14,border:`1.5px solid ${C.copper}40`}}>
+            <Ic n="calendar"size={28}color={C.copper}/>
+          </div>
+          <p style={{fontSize:14,fontWeight:700,color:C.dark,marginBottom:6}}>No tienes órdenes aún</p>
+          <p style={{fontSize:12,color:C.n500,maxWidth:280,lineHeight:1.6,marginBottom:18}}>Crea tu primera solicitud de servicio técnico y un especialista se pondrá en contacto contigo.</p>
+          <button className="btn-p"onClick={()=>setPage('client_new')}><Ic n="plus"size={13}color={C.cream}/>Crear primera orden</button>
+        </div>
+      :<div style={{display:'flex',flexDirection:'column',gap:11}}>
+          {appts.map(a=><div key={a.id}className="card"style={{borderLeft:`3px solid ${C.copper}`}}>
+            <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:11}}>
+              <div style={{display:'flex',alignItems:'flex-start',gap:11,flex:1,minWidth:0}}>
+                <div style={{width:40,height:40,borderRadius:10,background:C.copperL,border:`1.5px solid ${C.copper}40`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <Ic n="wrench"size={19}color={C.copper}/>
+                </div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:5,flexWrap:'wrap'}}>
+                    <span style={{fontSize:13,fontWeight:700,color:C.dark}}>{a.service}</span>
+                    <Badge status={a.status}/>
+                  </div>
+                  <div style={{display:'flex',flexDirection:'column',gap:3}}>
+                    <span style={{display:'flex',alignItems:'center',gap:5,fontSize:11,color:C.n500}}>
+                      <Ic n="clock"size={11}/>{a.date} · {a.time}
+                    </span>
+                    <span style={{display:'flex',alignItems:'center',gap:5,fontSize:11,color:C.n500}}>
+                      <Ic n="mapPin"size={11}/>{a.address}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {a.status!=='cancelled'&&a.status!=='completed'&&
+                <button onClick={()=>setConfirm(a)}style={{background:'none',border:'none',cursor:'pointer',color:C.red,padding:4,flexShrink:0}}>
+                  <Ic n="xCircle"size={16}/>
+                </button>}
+            </div>
+          </div>)}
+        </div>
+    }
+
+    <Modal open={!!confirm}onClose={()=>setConfirm(null)}title="Cancelar Orden"size="sm">
+      {confirm&&<div>
+        <p style={{fontSize:13,color:C.n600,lineHeight:1.6,marginBottom:16}}>
+          ¿Confirmas la cancelación de la orden de <strong>{confirm.service}</strong> del {confirm.date}?
+        </p>
+        <div style={{display:'flex',gap:9}}>
+          <button className="btn-d"onClick={()=>cancel(confirm.id)}style={{flex:1,justifyContent:'center'}}>Sí, cancelar</button>
+          <button className="btn-g"onClick={()=>setConfirm(null)}style={{flex:1,justifyContent:'center'}}>No</button>
+        </div>
+      </div>}
+    </Modal>
+  </div>;
+}
+
+/* ── Nueva Orden ─────────────────────────────── */
+function NewAppt({setAppts,setPage,user}){
+  const[done,setDone]=useState(false);
+  const[form,setForm]=useState({clientName:user?.name||'',phone:'',address:'',date:'',time:'',service:'Reparación'});
+  const[errs,setErrs]=useState({});
+
+  const validate=()=>{
+    const e={};
+    if(!form.clientName.trim())e.clientName='Requerido';
+    if(!form.phone.trim())e.phone='Requerido';
+    if(!form.address.trim())e.address='Requerido';
+    if(!form.date)e.date='Selecciona una fecha';
+    if(!form.time)e.time='Selecciona una hora';
+    setErrs(e);
+    return Object.keys(e).length===0;
+  };
+
+  const handleSubmit=e=>{
+    e.preventDefault();
+    if(!validate())return;
+    setAppts(prev=>[...prev,{...form,id:Date.now(),status:'pending'}]);
+    setDone(true);
+  };
+
+  if(done)return <div className="fade"style={{padding:20,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',flex:1,textAlign:'center',background:C.n50}}>
+    <div style={{width:68,height:68,background:C.copperL,borderRadius:18,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:18,border:`2px solid ${C.copper}50`}}>
+      <Ic n="checkCircle"size={32}color={C.copper}/>
+    </div>
+    <h2 style={{fontSize:19,fontWeight:800,color:C.dark,marginBottom:7}}>¡Orden registrada!</h2>
+    <p style={{fontSize:12,color:C.n500,marginBottom:22,maxWidth:300,lineHeight:1.7}}>Tu solicitud fue enviada correctamente. Un técnico especializado se comunicará contigo para confirmar la visita.</p>
+    <div style={{display:'flex',gap:10}}>
+      <button className="btn-p"onClick={()=>setPage('client_appts')}>Ver mis órdenes</button>
+      <button className="btn-s"onClick={()=>{setDone(false);setForm({...form,date:'',time:''});}}>Agendar otra</button>
+    </div>
+  </div>;
+
+  return <div className="fade"style={{padding:20,overflow:'auto',flex:1,background:C.n50}}>
+    <div style={{marginBottom:16}}>
+      <h2 style={{fontSize:18,fontWeight:800,color:C.dark}}>Nueva Orden</h2>
+      <p style={{fontSize:11,color:C.n500}}>Completa los datos para solicitar el servicio técnico</p>
+    </div>
+    <div style={{maxWidth:500}}>
+      <div className="card"style={{borderTop:`3px solid ${C.copper}`}}>
+        <form onSubmit={handleSubmit}>
+          <Fg>
+            <Lbl>Nombre completo</Lbl>
+            <input className="inp"value={form.clientName}onChange={e=>setForm({...form,clientName:e.target.value})}placeholder="Tu nombre"/>
+            <Err msg={errs.clientName}/>
+          </Fg>
+          <Fg>
+            <Lbl>Teléfono de contacto</Lbl>
+            <input className="inp"value={form.phone}onChange={e=>setForm({...form,phone:e.target.value})}placeholder="300 000 0000"/>
+            <Err msg={errs.phone}/>
+          </Fg>
+          <Fg>
+            <Lbl>Dirección del servicio</Lbl>
+            <input className="inp"value={form.address}onChange={e=>setForm({...form,address:e.target.value})}placeholder="Calle, barrio, ciudad"/>
+            <Err msg={errs.address}/>
+          </Fg>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:13}}>
+            <div>
+              <Lbl>Fecha</Lbl>
+              <input type="date"className="inp"value={form.date}onChange={e=>setForm({...form,date:e.target.value})}min={today()}/>
+              <Err msg={errs.date}/>
+            </div>
+            <div>
+              <Lbl>Hora</Lbl>
+              <input type="time"className="inp"value={form.time}onChange={e=>setForm({...form,time:e.target.value})}/>
+              <Err msg={errs.time}/>
+            </div>
+          </div>
+          <Fg>
+            <Lbl>Tipo de servicio</Lbl>
+            <select className="inp"value={form.service}onChange={e=>setForm({...form,service:e.target.value})}>
+              {['Reparación','Soporte Técnico','Instalación de Redes','Mantenimiento Preventivo'].map(s=><option key={s}>{s}</option>)}
+            </select>
+          </Fg>
+          <button type="submit"className="btn-p"style={{width:'100%',justifyContent:'center',padding:'11px 0'}}>
+            <Ic n="calendar"size={14}color={C.cream}/>Confirmar Orden
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ── Landing ─────────────────────────────────── */
+const SVCS=[
+  {n:'wrench',t:'Reparación',d:'Diagnóstico preciso y reparación de equipos con repuestos certificados y garantía de 90 días.'},
+  {n:'headphones',t:'Soporte Técnico',d:'Asistencia remota y en sitio. Resolvemos incidencias en menos de 4 horas hábiles.'},
+  {n:'network',t:'Redes',d:'Instalación de infraestructura de red cableada e inalámbrica para oficinas y datacenters.'},
+  {n:'shield',t:'Mantenimiento',d:'Programas preventivos que extienden la vida útil de tu parque tecnológico.'},
+];
+
+function LandingInicio({onTab,setPage}){
+  return <div style={{flex:1,display:'flex',alignItems:'center',overflow:'auto'}}>
+    <div style={{maxWidth:860,margin:'0 auto',padding:'20px 24px',display:'grid',gridTemplateColumns:'1fr 1fr',gap:32,alignItems:'center',width:'100%'}}>
+      <div>
+        <div style={{display:'inline-flex',alignItems:'center',gap:8,background:C.copperL,border:`1px solid ${C.copper}50`,borderRadius:999,padding:'5px 14px',marginBottom:18}}>
+          <span style={{width:8,height:8,borderRadius:4,background:C.copper,display:'inline-block'}}/>
+          <span style={{fontSize:11,fontWeight:700,color:C.copper,letterSpacing:.5}}>Servicios técnicos especializados</span>
+        </div>
+        <h1 style={{fontSize:30,fontWeight:900,color:C.dark,lineHeight:1.18,marginBottom:14}}>
+          DIAGNOSTICAMOS,<br/><span style={{color:C.copper}}>REPARAMOS,</span><br/>GARANTIZAMOS
+        </h1>
+        <p style={{fontSize:13,color:C.n500,lineHeight:1.7,marginBottom:18,maxWidth:340}}>
+          Gestión profesional de servicios técnicos. Agiliza tus solicitudes con un sistema diseñado para equipos de campo.
+        </p>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:22}}>
+          <button className="btn-p"onClick={()=>setPage('register')}>Solicitar servicio <Ic n="chevR"size={13}color={C.cream}/></button>
+          <button className="btn-s"onClick={()=>onTab('Servicios')}>Ver catálogo</button>
+        </div>
+        <div style={{display:'flex',gap:28}}>
+          {[['',''],['',''],['','']].map(([v,l])=><div key={l}>
+            <p style={{fontSize:20,fontWeight:900,color:C.copper}}>{v}</p>
+            <p style={{fontSize:10,color:C.n500,fontWeight:600}}>{l}</p>
+          </div>)}
+        </div>
+      </div>
+      <div className="card"style={{padding:20,borderTop:`3px solid ${C.copper}`}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+          <div style={{width:34,height:34,background:C.dark,borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <Ic n="wifi"size={15}color={C.cream}/>
+          </div>
+          <div>
+            <p style={{fontSize:13,fontWeight:900,color:C.dark,letterSpacing:1}}>{BRAND}</p>
+            <p style={{fontSize:10,color:C.n500}}>Panel de operaciones</p>
+          </div>
+        </div>
+        {SVCS.map(({n,t})=><div key={t}style={{display:'flex',alignItems:'center',gap:10,padding:'9px 12px',background:C.copperL,borderRadius:9,marginBottom:8,border:`1px solid ${C.copper}20`}}>
+          <div style={{width:30,height:30,background:'#fff',border:`1px solid ${C.silver}`,borderRadius:7,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+            <Ic n={n}size={14}color={C.copper}/>
+          </div>
+          <span style={{fontSize:12,fontWeight:600,color:C.dark,flex:1}}>{t}</span>
+          <Ic n="check"size={13}color={C.green}/>
+        </div>)}
+      </div>
+    </div>
+  </div>;
+}
+
+function LandingServicios({onTab}){
+  return <div style={{flex:1,display:'flex',alignItems:'center',background:C.copperL,overflow:'auto'}}>
+    <div style={{maxWidth:860,margin:'0 auto',padding:'24px',width:'100%'}}>
+      <div style={{textAlign:'center',marginBottom:22}}>
+        <h2 style={{fontSize:24,fontWeight:900,color:C.dark,marginBottom:7}}>Catálogo de Servicios</h2>
+        <p style={{fontSize:13,color:C.n500}}>Soluciones integrales para mantener tu infraestructura tecnológica operativa.</p>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:13,marginBottom:22}}>
+        {SVCS.map(({n,t,d})=><div key={t}className="card"style={{padding:16,borderTop:`3px solid ${C.copper}`}}>
+          <div style={{width:42,height:42,borderRadius:10,background:C.copperL,border:`1px solid ${C.copper}40`,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:11}}>
+            <Ic n={n}size={20}color={C.copper}/>
+          </div>
+          <h3 style={{fontSize:12,fontWeight:800,color:C.dark,marginBottom:5}}>{t}</h3>
+          <p style={{fontSize:11,color:C.n500,lineHeight:1.6}}>{d}</p>
+        </div>)}
+      </div>
+      <div style={{textAlign:'center'}}>
+        <button className="btn-p"onClick={()=>onTab('Contacto')}style={{padding:'10px 28px'}}>
+          Solicitar servicio <Ic n="chevR"size={13}color={C.cream}/>
+        </button>
+      </div>
+    </div>
+  </div>;
+}
+
+function LandingContacto(){
+  const[form,setForm]=useState({nombre:'',telefono:'',mensaje:''});
+  const[sent,setSent]=useState(false);
+  const handleSubmit=e=>{
+    e.preventDefault();
+    if(!form.nombre||!form.telefono||!form.mensaje)return;
+    setSent(true);setForm({nombre:'',telefono:'',mensaje:''});
+    setTimeout(()=>setSent(false),4000);
+  };
+  return <div style={{flex:1,display:'flex',alignItems:'center',overflow:'auto'}}>
+    <div style={{maxWidth:860,margin:'0 auto',padding:'24px',display:'grid',gridTemplateColumns:'1fr 1fr',gap:32,alignItems:'center',width:'100%'}}>
+      <div>
+        <h2 style={{fontSize:24,fontWeight:900,color:C.dark,marginBottom:9}}>Contáctanos</h2>
+        <p style={{fontSize:13,color:C.n500,marginBottom:22,lineHeight:1.7}}>
+          ¿Necesitas soporte técnico? Escríbenos y un técnico especializado te contactará en menos de 2 horas.
+        </p>
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          {[[{n:'phone'},'Línea directa','+57 300 456 7890'],[{n:'mail'},'Correo','soporte@mantis.co'],[{n:'mapPin'},'Sede principal','Bogotá, Colombia']].map(([ic,lbl,val])=>(
+            <div key={lbl}style={{display:'flex',alignItems:'center',gap:12}}>
+              <div style={{width:32,height:32,borderRadius:9,background:C.copperL,border:`1px solid ${C.copper}40`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Ic n={ic.n}size={15}color={C.copper}/>
+              </div>
+              <div><p style={{fontSize:10,color:C.n500}}>{lbl}</p><p style={{fontSize:12,fontWeight:600,color:C.dark}}>{val}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="card"style={{borderTop:`3px solid ${C.copper}`}}>
+        <h3 style={{fontSize:13,fontWeight:700,color:C.dark,marginBottom:14}}>Enviar solicitud</h3>
+        {sent&&<div style={{marginBottom:12,background:C.copperL,border:`1px solid ${C.copper}50`,borderRadius:8,padding:'9px 13px',fontSize:12,color:C.copperD,fontWeight:600}}>
+          ✓ Mensaje recibido — te contactaremos pronto
+        </div>}
+        <form onSubmit={handleSubmit}>
+          <Fg><Lbl>Nombre</Lbl><input className="inp"value={form.nombre}onChange={e=>setForm({...form,nombre:e.target.value})}required placeholder="Tu nombre"/></Fg>
+          <Fg><Lbl>Teléfono</Lbl><input className="inp"value={form.telefono}onChange={e=>setForm({...form,telefono:e.target.value})}required placeholder="300 000 0000"/></Fg>
+          <Fg><Lbl>Describe el problema</Lbl><textarea className="inp"rows={3}value={form.mensaje}onChange={e=>setForm({...form,mensaje:e.target.value})}required placeholder="Describe el equipo y el problema..."style={{resize:'none'}}/></Fg>
+          <button type="submit"className="btn-p"style={{width:'100%',justifyContent:'center',padding:'10px 0'}}>Enviar solicitud</button>
+        </form>
+      </div>
+    </div>
+  </div>;
+}
+
+const TABS=['Inicio','Servicios','Contacto'];
+function Landing({onLogin,setPage}){
+  const[tab,setTab]=useState('Inicio');
+  const content={
+    Inicio:<LandingInicio onTab={setTab}setPage={setPage}/>,
+    Servicios:<LandingServicios onTab={setTab}/>,
+    Contacto:<LandingContacto/>,
+  };
+  return <div style={{display:'flex',flexDirection:'column',height:'100%',background:'#fff'}}>
+    <header style={{height:54,borderBottom:`1px solid ${C.n200}`,background:'#fff',display:'flex',alignItems:'center',padding:'0 24px',justifyContent:'space-between',flexShrink:0}}>
+      <div style={{display:'flex',alignItems:'center',gap:9}}>
+        <div style={{width:32,height:32,background:C.dark,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <Ic n="wifi"size={15}color={C.cream}/>
+        </div>
+        <span style={{fontWeight:900,fontSize:15,color:C.dark,letterSpacing:1.5}}>{BRAND}</span>
+      </div>
+      <div style={{display:'flex',gap:8}}>
+        <button className="btn-g"onClick={onLogin}style={{fontSize:12}}>Iniciar sesión</button>
+        <button className="btn-p"onClick={()=>setPage('register')}style={{fontSize:12}}>Registrarse</button>
+      </div>
+    </header>
+    <div style={{background:'#fff',borderBottom:`1px solid ${C.n200}`,padding:'0 24px',flexShrink:0}}>
+      <div style={{display:'flex',gap:2}}>
+        {TABS.map(t=><button key={t}onClick={()=>setTab(t)}style={{padding:'9px 18px',fontSize:12,fontWeight:600,border:'none',background:'none',cursor:'pointer',borderBottom:`2px solid ${tab===t?C.copper:'transparent'}`,color:tab===t?C.copper:C.n500,transition:'all .15s'}}>{t}</button>)}
+      </div>
+    </div>
+    <div style={{flex:1,overflow:'hidden',display:'flex',flexDirection:'column'}}key={tab}>{content[tab]}</div>
+    <footer style={{borderTop:`1px solid ${C.n200}`,padding:'9px 24px',background:C.dark,display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}>
+      <div style={{display:'flex',alignItems:'center',gap:7}}>
+        <div style={{width:20,height:20,background:C.copper,borderRadius:5,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <Ic n="wifi"size={10}color={C.cream}/>
+        </div>
+        <span style={{fontWeight:900,fontSize:11,color:C.cream,letterSpacing:1.5}}>{BRAND}</span>
+      </div>
+      <p style={{fontSize:10,color:C.silver}}>© 2026 {BRAND}. Todos los derechos reservados.</p>
+    </footer>
+  </div>;
+}
+
+/* ── Login ───────────────────────────────────── */
+function LoginPage({onLogin,setPage}){
+  const[form,setForm]=useState({email:'',password:''});
+  const[showPw,setShowPw]=useState(false);
+  const[error,setError]=useState('');
+  const[loading,setLoading]=useState(false);
+
+  const handleSubmit=e=>{
+    e.preventDefault();setError('');setLoading(true);
+    setTimeout(()=>{
+      // En producción esto iría al backend — aquí simulamos login de demo
+      if(!form.email||!form.password){setError('Ingresa tu correo y contraseña');setLoading(false);return;}
+      const name=form.email.split('@')[0].replace(/\./g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+      onLogin({id:Date.now(),name,email:form.email,role:'client'});
+    },700);
+  };
+
+  return <div style={{height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:C.copperL,padding:20}}>
+    <div style={{width:'100%',maxWidth:360}}>
+      <div style={{textAlign:'center',marginBottom:22}}>
+        <div style={{width:50,height:50,background:C.dark,borderRadius:13,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 12px',boxShadow:`0 4px 16px ${C.copper}40`}}>
+          <Ic n="wifi"size={22}color={C.cream}/>
+        </div>
+        <h1 style={{fontSize:19,fontWeight:900,color:C.dark,letterSpacing:.3}}>Acceder a {BRAND}</h1>
+        <p style={{fontSize:12,color:C.n500,marginTop:4}}>Ingresa tus credenciales para continuar</p>
+      </div>
+      <div className="card"style={{boxShadow:`0 4px 24px rgba(165,106,67,.15)`,borderTop:`3px solid ${C.copper}`}}>
+        {error&&<div style={{background:C.redL,border:'1px solid #FECACA',borderRadius:8,padding:'9px 13px',fontSize:12,color:C.redD,marginBottom:13}}>{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <Fg>
+            <Lbl>Correo electrónico</Lbl>
+            <input type="email"className="inp"value={form.email}onChange={e=>setForm({...form,email:e.target.value})}required placeholder="tu@correo.com"/>
+          </Fg>
+          <Fg>
+            <Lbl>Contraseña</Lbl>
+            <div style={{position:'relative'}}>
+              <input type={showPw?'text':'password'}className="inp"value={form.password}onChange={e=>setForm({...form,password:e.target.value})}required placeholder="••••••••"style={{paddingRight:40}}/>
+              <button type="button"onClick={()=>setShowPw(!showPw)}style={{position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',color:C.n400}}>
+                <Ic n={showPw?'eyeOff':'eye'}size={15}/>
+              </button>
+            </div>
+          </Fg>
+          <button type="submit"className="btn-p"disabled={loading}style={{width:'100%',justifyContent:'center',padding:'11px 0',marginTop:4}}>
+            {loading?<Spin/>:'Ingresar'}
+          </button>
+        </form>
+        <div style={{marginTop:14,paddingTop:13,borderTop:`1px solid ${C.n100}`,textAlign:'center',fontSize:12,color:C.n500}}>
+          ¿Sin cuenta?{' '}
+          <button onClick={()=>setPage('register')}style={{background:'none',border:'none',color:C.copper,fontWeight:700,cursor:'pointer',fontSize:12}}>Regístrate aquí</button>
+        </div>
+      </div>
+      <div style={{textAlign:'center',marginTop:13}}>
+        <button onClick={()=>setPage('landing')}style={{background:'none',border:'none',color:C.n400,cursor:'pointer',fontSize:12}}>← Volver al inicio</button>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ── Registro ────────────────────────────────── */
+function RegisterPage({onLogin,setPage}){
+  const[form,setForm]=useState({name:'',email:'',password:''});
+  const handleSubmit=e=>{
+    e.preventDefault();
+    if(!form.name||!form.email||!form.password)return;
+    onLogin({id:Date.now(),name:form.name,email:form.email,role:'client'});
+  };
+  return <div style={{height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:C.copperL,padding:20}}>
+    <div style={{width:'100%',maxWidth:360}}>
+      <div style={{textAlign:'center',marginBottom:20}}>
+        <div style={{width:50,height:50,background:C.dark,borderRadius:13,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 12px'}}>
+          <Ic n="wifi"size={22}color={C.cream}/>
+        </div>
+        <h1 style={{fontSize:19,fontWeight:900,color:C.dark}}>Crear cuenta</h1>
+        <p style={{fontSize:12,color:C.n500,marginTop:4}}>Regístrate para solicitar servicios técnicos</p>
+      </div>
+      <div className="card"style={{borderTop:`3px solid ${C.copper}`}}>
+        <form onSubmit={handleSubmit}>
+          <Fg><Lbl>Nombre completo</Lbl><input className="inp"value={form.name}onChange={e=>setForm({...form,name:e.target.value})}required placeholder="Tu nombre"/></Fg>
+          <Fg><Lbl>Correo electrónico</Lbl><input type="email"className="inp"value={form.email}onChange={e=>setForm({...form,email:e.target.value})}required placeholder="tu@correo.com"/></Fg>
+          <Fg><Lbl>Contraseña</Lbl><input type="password"className="inp"value={form.password}onChange={e=>setForm({...form,password:e.target.value})}required placeholder="Mínimo 6 caracteres"/></Fg>
+          <button type="submit"className="btn-p"style={{width:'100%',justifyContent:'center',padding:'11px 0'}}>Crear cuenta</button>
+        </form>
+        <div style={{marginTop:13,textAlign:'center',fontSize:12,color:C.n500}}>
+          ¿Ya tienes cuenta?{' '}
+          <button onClick={()=>setPage('login')}style={{background:'none',border:'none',color:C.copper,fontWeight:700,cursor:'pointer',fontSize:12}}>Inicia sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ── App ─────────────────────────────────────── */
+function AppInBrowser(){
+  const[page,setPage]=useState('landing');
+  const[user,setUser]=useState(null);
+  const[appts,setAppts]=useState([]);
+
+  const login=(u)=>{setUser(u);setPage('client_appts');};
+  const logout=()=>{setUser(null);setPage('landing');};
+
+  if(!user){
+    if(page==='login')return <LoginPage onLogin={login}setPage={setPage}/>;
+    if(page==='register')return <RegisterPage onLogin={login}setPage={setPage}/>;
+    return <Landing onLogin={()=>setPage('login')}setPage={setPage}/>;
+  }
+
+  const renderPage=()=>{
+    switch(page){
+      case 'client_appts': return <ClientAppts appts={appts}setAppts={setAppts}setPage={setPage}/>;
+      case 'client_new':   return <NewAppt setAppts={setAppts}setPage={setPage}user={user}/>;
+      default: return <ClientAppts appts={appts}setAppts={setAppts}setPage={setPage}/>;
+    }
+  };
+
+  return <div style={{display:'flex',height:'100%',background:C.n50}}>
+    <Sidebar page={page}setPage={setPage}user={user}onLogout={logout}/>
+    <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      <Topbar page={page}/>
+      <div style={{flex:1,overflow:'hidden',display:'flex',flexDirection:'column'}}>{renderPage()}</div>
+    </div>
+  </div>;
+}
+
+/* ── Portfolio ───────────────────────────────── */
+function Portfolio(){
+  const features=[
+    'Landing pública con tres secciones: Inicio, Servicios y Contacto',
+    'Registro y autenticación de usuarios (React + Context API)',
+    'Portal cliente: creación y seguimiento de órdenes de servicio',
+    'Formulario con validación en tiempo real y estados de error',
+    'Flujo completo: solicitud → confirmación → lista de órdenes',
+    'Cambio de estado de órdenes (cancelar con confirmación)',
+    'Diseño responsive con paleta de identidad propia',
+    'Arquitectura limpia con Context API y hooks personalizados',
+    'Backend REST con Node.js, Express y Prisma ORM',
+  ];
+  const tech=[
+    'React 18 + Vite',
+    'Tailwind CSS (sistema de diseño propio)',
+    'Context API — Auth, Appointments',
+    'React Router v6 con rutas protegidas',
+    'Node.js / Express (backend REST)',
+    'Prisma ORM + MySQL',
+    'JWT para autenticación',
+  ];
+  return <div style={{width:'100%',maxWidth:1100,margin:'0 auto'}}>
+    <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'center',gap:44,padding:'28px 20px'}}>
+      <div style={{flex:'0 1 280px',minWidth:220}}>
+        <div style={{display:'inline-block',background:'rgba(165,106,67,.15)',border:'1px solid #A56A43',borderRadius:999,padding:'5px 16px',marginBottom:14}}>
+          <span style={{color:'#D9A87A',fontSize:10,fontWeight:700,letterSpacing:2}}>ARKAN Z · PORTAFOLIO</span>
+        </div>
+        <h1 style={{color:'#F5EFE6',fontSize:28,fontWeight:900,margin:'0 0 8px',letterSpacing:1.5}}>{BRAND}</h1>
+        <p style={{color:'#9a8a7a',fontSize:13,margin:'0 0 22px',lineHeight:1.7}}>
+          Plataforma web para la gestión de solicitudes de servicio técnico. Portal de autogestión para clientes con seguimiento de órdenes en tiempo real.
+        </p>
+        <div style={{marginBottom:22}}>
+          {features.map((f,i)=>(
+            <div key={i}style={{display:'flex',alignItems:'flex-start',gap:10,marginBottom:8}}>
+              <div style={{width:16,height:16,borderRadius:999,background:'rgba(165,106,67,.22)',border:'1px solid #A56A43',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}>
+                <span style={{color:'#D9A87A',fontSize:8,fontWeight:900}}>✓</span>
+              </div>
+              <span style={{color:'#C4B4A4',fontSize:12,lineHeight:1.6}}>{f}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{background:'rgba(255,255,255,.04)',borderRadius:12,border:'1px solid rgba(165,106,67,.2)',padding:'14px 16px'}}>
+          <div style={{color:'#5E6F7C',fontSize:9,letterSpacing:2,marginBottom:9,fontWeight:700}}>STACK TECNOLÓGICO</div>
+          {tech.map(t=><div key={t}style={{color:'#9a8a7a',fontSize:12,marginBottom:4}}>· {t}</div>)}
+        </div>
+      </div>
+
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:12,flexShrink:0}}>
+        <div style={{width:640,background:'#1a1210',borderRadius:14,overflow:'hidden',boxShadow:`0 32px 80px rgba(0,0,0,.75),0 0 0 1px rgba(165,106,67,.15)`}}>
+          <div style={{background:'#241a14',padding:'10px 14px',display:'flex',alignItems:'center',gap:10,borderBottom:`1px solid rgba(165,106,67,.2)`}}>
+            <div style={{display:'flex',gap:6}}>
+              {['#FF5F56','#FFBD2E','#27C93F'].map(clr=><div key={clr}style={{width:11,height:11,borderRadius:6,background:clr}}/>)}
+            </div>
+            <div style={{flex:1,background:'rgba(165,106,67,.1)',borderRadius:7,padding:'4px 12px',fontSize:11,color:'#7a6a5a',textAlign:'center'}}>mantis.co</div>
+          </div>
+          <div style={{height:520,overflow:'hidden',position:'relative'}}>
+            <AppInBrowser/>
+          </div>
+        </div>
+        <p style={{color:'#4a3520',fontSize:11,textAlign:'center'}}>Demo interactivo · Regístrate con cualquier correo para probar el portal</p>
+      </div>
+    </div>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Portfolio/>);
+</script>
+</body>
+</html>

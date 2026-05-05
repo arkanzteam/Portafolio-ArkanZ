@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AGILE FIELD — Demo Portafolio</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{padding-top:44px;background:#070B1A;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;padding:24px 16px}
+  button{font-family:inherit;cursor:pointer}
+  ::-webkit-scrollbar{width:3px}
+  ::-webkit-scrollbar-thumb{background:#00D4AA33;border-radius:3px}
+  @keyframes ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.2);opacity:0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+  @keyframes pulseGlow{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+<div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#1A1410;border-bottom:1.5px solid #C47A40;padding:0 24px;height:48px;display:flex;align-items:center;justify-content:space-between;font-family:'Rajdhani',system-ui,sans-serif;">
+  <a href="../proyectos.html" style="display:inline-flex;align-items:center;gap:8px;color:#C47A40;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;">
+    <svg width="16" height="16" fill="none" stroke="#C47A40" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Volver al portafolio
+  </a>
+  <span style="color:rgba(248,246,243,0.35);font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:600;">ARKANZ</span>
+</div>
+<div style="height:48px"></div>
+
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect}=React;
+
+const C={
+  primary:'#0A0F2E',primaryL:'#1A2156',
+  accent:'#00D4AA',accentL:'#33DDBB',
+  success:'#22C55E',warning:'#F59E0B',danger:'#EF4444',
+  surface:'#F8FAFC',card:'#FFFFFF',
+  gray100:'#F3F4F6',gray200:'#E5E7EB',gray300:'#D1D5DB',gray400:'#9CA3AF',
+  textP:'#0A0F2E',textS:'#6B7280',
+};
+
+const USER={name:'Carlos Ramírez',storeId:'TDA-042',storeName:'Éxito Chapinero',storeAddress:'Av. Chile #11-56, Bogotá'};
+
+const fmtTime=iso=>{const d=new Date(iso);return d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});};
+const fmtDate=iso=>{const d=new Date(iso);return d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});};
+const fmtDur=(s,e)=>{const ms=(e?new Date(e):new Date())-new Date(s);const h=Math.floor(ms/3600000);const m=Math.floor((ms%3600000)/60000);const sec=Math.floor((ms%60000)/1000);return h>0?`${h}h ${m}m ${sec}s`:`${m}m ${sec}s`;};
+const initials=n=>(n||'AF').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+/* ── SVG Icon System ──────────────────────────── */
+const P={
+  activity:     ['M22 12h-4l-3 9L9 3l-3 9H2'],
+  alertTri:     ['M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z','M12 9v4','M12 17h.01'],
+  bell:         ['M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9','M13.73 21a2 2 0 01-3.46 0'],
+  briefcase:    ['M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z','M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2'],
+  calendar:     ['M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z','M16 2v4','M8 2v4','M3 10h18'],
+  checkCircle:  ['M22 11.08V12a10 10 0 11-5.93-9.14','M22 4L12 14.01l-3-3'],
+  chevLeft:     ['M15 18l-6-6 6-6'],
+  clock:        ['M12 22a10 10 0 100-20 10 10 0 000 20z','M12 6v6l4 2'],
+  cloudOff:     ['M22.61 16.95A7 7 0 0018 5h-1.26A8 8 0 101 6.29','M2 2l20 20'],
+  home:         ['M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z','M9 22V12h6v10'],
+  info:         ['M12 22a10 10 0 100-20 10 10 0 000 20z','M12 16v-4','M12 8h.01'],
+  lock:         ['M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2z','M7 11V7a5 5 0 0110 0v4'],
+  map:          ['M1 6l7-4 8 4 7-4v16l-7 4-8-4-7 4V6z'],
+  play:         ['M5 3l14 9-14 9V3z'],
+  refresh:      ['M23 4v6h-6','M1 20v-6h6','M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15'],
+  shieldCheck:  ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z','M9 12l2 2 4-4'],
+  stopwatch:    ['M12 22a9 9 0 100-18 9 9 0 000 18z','M12 7v5l3 3','M10 2h4'],
+  store:        ['M2 7h20','M5 21V7','M19 21V7','M9 7V4h6v3','M9 21v-6h6v6'],
+  tag:          ['M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z','M7 7h.01'],
+  user:         ['M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2','M12 11a4 4 0 100-8 4 4 0 000 8z'],
+  wifi:         ['M5 12.55a11 11 0 0114.08 0','M1.42 9a16 16 0 0121.16 0','M8.53 16.11a6 6 0 016.95 0','M12 20h.01'],
+  xCircle:      ['M22 12a10 10 0 11-20 0 10 10 0 0120 0z','M15 9l-6 6','M9 9l6 6'],
+};
+
+const Ic=({n,size=18,color='currentColor',sw=2,style={}})=>{
+  if(n==='stop')return <svg width={size}height={size}viewBox="0 0 24 24"fill={color}style={style}><rect x="5"y="5"width="14"height="14"rx="2"/></svg>;
+  if(n==='mapPin')return <svg width={size}height={size}viewBox="0 0 24 24"fill="none"stroke={color}strokeWidth={sw}strokeLinecap="round"strokeLinejoin="round"style={style}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12"cy="10"r="3"/></svg>;
+  return <svg width={size}height={size}viewBox="0 0 24 24"fill="none"stroke={color}strokeWidth={sw}strokeLinecap="round"strokeLinejoin="round"style={style}>{(P[n]||[]).map((d,i)=><path key={i}d={d}/>)}</svg>;
+};
+
+/* Biometric scanner icon */
+const ScanIc=({size=44,color,sw=1.7})=>(
+  <svg width={size}height={size}viewBox="0 0 64 64"fill="none"stroke={color}strokeWidth={sw}strokeLinecap="round"strokeLinejoin="round">
+    <path d="M10 24V10h14"/><path d="M40 10h14v14"/>
+    <path d="M10 40v14h14"/><path d="M40 54h14V40"/>
+    <path d="M32 40v-8"/>
+    <path d="M27 38c-1-2-1-6 5-6s6 4 5 6"/>
+    <path d="M23 36c-1.5-3-1-9 9-9s10.5 6 9 9"/>
+    <path d="M19 34c-2-4-1.5-13 13-13s15 9 13 13"/>
+  </svg>
+);
+
+const Spinner=({size=32,color})=>(
+  <div style={{width:size,height:size,borderRadius:'50%',border:`2.5px solid ${color}30`,borderTopColor:color,animation:'spin .75s linear infinite'}}/>
+);
+
+/* ── Core UI ──────────────────────────────────── */
+const Btn=({label,onClick,variant='primary',size='lg',disabled,loading,iconN,style={}})=>{
+  const bg={primary:C.primary,secondary:C.accent,danger:C.danger,outline:'transparent',ghost:'transparent'}[variant];
+  const fg={primary:'#fff',secondary:C.primary,danger:'#fff',outline:C.primary,ghost:C.primary}[variant];
+  const py={sm:8,md:10,lg:14,xl:18}[size];
+  const fs={sm:12,md:14,lg:15,xl:17}[size];
+  return(
+    <button onClick={onClick} disabled={disabled||loading}
+      style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,
+        background:bg,color:fg,border:variant==='outline'?`2px solid ${C.primary}`:'none',
+        borderRadius:13,padding:`${py}px 20px`,fontWeight:700,fontSize:fs,
+        opacity:disabled||loading?0.45:1,width:'100%',...style}}>
+      {loading?<Spinner size={18} color={fg}/>:<>{iconN&&<Ic n={iconN} size={fs} color={fg} sw={2.5}/>}{label}</>}
+    </button>
+  );
+};
+
+const Card=({children,style={}})=>(
+  <div style={{background:C.card,borderRadius:16,padding:16,boxShadow:'0 2px 10px rgba(0,0,0,0.06)',...style}}>{children}</div>
+);
+
+const StatusCard=({title,value,iconN,iconColor,status,subtitle})=>{
+  const sc={active:C.accent,success:C.success,warning:C.warning,inactive:C.gray400}[status||'inactive'];
+  const ic=iconColor||sc;
+  return(
+    <Card style={{marginBottom:8}}>
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <div style={{width:44,height:44,borderRadius:12,background:ic+'18',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+          <Ic n={iconN} size={22} color={ic}/>
+        </div>
+        <div style={{flex:1}}>
+          <div style={{fontSize:10,color:C.textS,fontWeight:600,textTransform:'uppercase',letterSpacing:.6}}>{title}</div>
+          <div style={{fontSize:13,color:C.textP,fontWeight:600,marginTop:2}}>{value}</div>
+          {subtitle&&<div style={{fontSize:11,color:C.textS,marginTop:1}}>{subtitle}</div>}
+        </div>
+        <div style={{width:26,height:26,borderRadius:999,background:sc+'20',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <div style={{width:10,height:10,borderRadius:5,background:sc}}/>
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+const AppHeader=({title,subtitle,onBack})=>(
+  <div style={{background:C.primary,padding:'13px 16px',display:'flex',alignItems:'center',flexShrink:0}}>
+    {onBack
+      ?<button onClick={onBack} style={{background:'rgba(255,255,255,0.08)',border:'none',borderRadius:8,padding:6,display:'flex',marginRight:8,flexShrink:0}}>
+          <Ic n="chevLeft" size={20} color="#fff"/>
+        </button>
+      :<div style={{width:34}}/>}
+    <div style={{flex:1,textAlign:'center'}}>
+      <div style={{color:'#fff',fontSize:15,fontWeight:700}}>{title}</div>
+      {subtitle&&<div style={{color:C.accentL,fontSize:11,marginTop:1}}>{subtitle}</div>}
+    </div>
+    <div style={{width:34}}/>
+  </div>
+);
+
+/* ── Biometric Button ─────────────────────────── */
+const BiometricBtn=({onPress,loading,success,error})=>{
+  const bg=success?C.success:error?C.danger:C.accent;
+  const ring=loading||success||error;
+  return(
+    <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:14}}>
+      <div style={{position:'relative',width:120,height:120}}>
+        {ring&&<div style={{position:'absolute',inset:-10,borderRadius:999,border:`2px solid ${bg}`,animation:'ring 1.4s ease-out infinite'}}/>}
+        <button onClick={onPress} disabled={loading}
+          style={{width:120,height:120,borderRadius:60,background:`${bg}12`,border:`2.5px solid ${bg}`,display:'flex',alignItems:'center',justifyContent:'center',transition:'all .25s'}}>
+          {loading?<Spinner size={36} color={bg}/>
+            :success?<svg width={44}height={44}viewBox="0 0 24 24"fill="none"stroke={bg}strokeWidth={2.5}strokeLinecap="round"strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            :error?<svg width={44}height={44}viewBox="0 0 24 24"fill="none"stroke={bg}strokeWidth={2.5}strokeLinecap="round"strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            :<ScanIc size={56} color={bg} sw={1.6}/>}
+        </button>
+      </div>
+      <div style={{fontSize:12,color:success?C.success:error?C.danger:C.textS,fontWeight:500,letterSpacing:.2}}>
+        {success?'Identidad confirmada':error?'Verificación fallida':loading?'Escaneando...':'Toca para escanear'}
+      </div>
+    </div>
+  );
+};
+
+/* ══ SCREENS ══════════════════════════════════════ */
+
+function LoginScreen({onSuccess}){
+  const[scanning,setScanning]=useState(false);
+  const[ok,setOk]=useState(false);
+  const[err,setErr]=useState(false);
+  const handle=()=>{setScanning(true);setOk(false);setErr(false);setTimeout(()=>{setScanning(false);setOk(true);setTimeout(()=>onSuccess(),700);},1800);};
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
+      <div style={{background:`linear-gradient(135deg,${C.primary} 0%,${C.primaryL} 60%,#1A3A6B 100%)`,padding:'52px 24px 32px',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:32}}>
+          <div style={{width:46,height:46,borderRadius:14,background:C.accent,display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <Ic n="briefcase" size={24} color={C.primary} sw={2}/>
+          </div>
+          <div>
+            <div style={{color:'#fff',fontSize:18,fontWeight:800,letterSpacing:2}}>AGILE FIELD</div>
+            <div style={{color:C.accentL,fontSize:10,letterSpacing:1,marginTop:1}}>Portal del Asesor</div>
+          </div>
+        </div>
+        <div style={{color:'#fff',fontSize:22,fontWeight:700}}>Bienvenido de vuelta</div>
+        <div style={{color:C.gray300,fontSize:13,marginTop:6}}>Usa tu huella digital para ingresar</div>
+      </div>
+
+      <div style={{flex:1,background:C.surface,padding:'24px 20px',display:'flex',flexDirection:'column',gap:20,overflowY:'auto'}}>
+        <Card style={{padding:26,display:'flex',flexDirection:'column',alignItems:'center',gap:0}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,background:C.accent+'16',borderRadius:999,padding:'5px 14px',marginBottom:22}}>
+            <Ic n="shieldCheck" size={14} color={C.accent}/>
+            <span style={{color:C.accent,fontSize:11,fontWeight:600,letterSpacing:.3}}>Huella Digital</span>
+          </div>
+          <BiometricBtn onPress={handle} loading={scanning} success={ok} error={err}/>
+          {err&&(
+            <div style={{display:'flex',alignItems:'center',gap:8,background:C.danger+'12',borderRadius:10,padding:'10px 14px',marginTop:16,width:'100%'}}>
+              <Ic n="alertTri" size={16} color={C.danger}/>
+              <span style={{color:C.danger,fontSize:12}}>Verificación fallida. Intenta de nuevo.</span>
+            </div>
+          )}
+        </Card>
+
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          {[['shieldCheck','Acceso 100% seguro y cifrado'],['mapPin','Tu ubicación es verificada al registrar turno'],['cloudOff','Funciona sin conexión a internet']].map(([ic,txt])=>(
+            <div key={txt} style={{display:'flex',alignItems:'center',gap:12}}>
+              <div style={{width:30,height:30,borderRadius:999,background:C.accent+'14',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Ic n={ic} size={15} color={C.accent}/>
+              </div>
+              <span style={{color:C.textS,fontSize:12}}>{txt}</span>
+            </div>
+          ))}
+        </div>
+
+        <div style={{textAlign:'center',color:C.gray400,fontSize:10,marginTop:'auto',paddingBottom:4,letterSpacing:.3}}>
+          v1.0.0 · AGILE FIELD © 2024
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen({activeShift,onStartShift,onViewShift,onEndShift}){
+  const[time,setTime]=useState(new Date());
+  const[dur,setDur]=useState('');
+  useEffect(()=>{const iv=setInterval(()=>{setTime(new Date());if(activeShift)setDur(fmtDur(activeShift.startTime));},1000);return()=>clearInterval(iv);},[activeShift]);
+  const timeStr=time.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const dateStr=time.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.surface}}>
+      <div style={{background:`linear-gradient(135deg,${C.primary} 0%,${C.primaryL} 100%)`,padding:'14px 18px 22px',flexShrink:0}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:16}}>
+          <div>
+            <div style={{color:'#fff',fontSize:17,fontWeight:700}}>Hola, {USER.name.split(' ')[0]}</div>
+            <div style={{color:C.gray300,fontSize:11,marginTop:3,textTransform:'capitalize'}}>{dateStr}</div>
+          </div>
+          <div style={{width:42,height:42,borderRadius:21,background:C.accent,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,fontSize:14,color:C.primary}}>{initials(USER.name)}</div>
+        </div>
+        <div style={{textAlign:'center'}}>
+          <div style={{color:'#fff',fontSize:32,fontWeight:800,fontVariantNumeric:'tabular-nums',letterSpacing:-.5}}>{timeStr}</div>
+          <div style={{display:'inline-flex',alignItems:'center',gap:6,background:activeShift?C.success+'22':'rgba(255,255,255,0.1)',borderRadius:999,padding:'4px 12px',marginTop:8}}>
+            <div style={{width:7,height:7,borderRadius:4,background:activeShift?C.success:C.gray400,animation:activeShift?'pulseGlow 2s infinite':undefined}}/>
+            <span style={{color:'#fff',fontSize:11,fontWeight:600}}>{activeShift?'Turno activo':'Sin turno activo'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{flex:1,overflowY:'auto',padding:'14px 13px 10px',display:'flex',flexDirection:'column',gap:16}}>
+        <div>
+          <div style={{fontSize:10,color:C.textS,fontWeight:700,textTransform:'uppercase',letterSpacing:.8,marginBottom:8}}>Mi Tienda Asignada</div>
+          <Card>
+            <div style={{display:'flex',alignItems:'center',gap:12}}>
+              <div style={{width:50,height:50,borderRadius:12,background:C.accent+'16',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Ic n="store" size={26} color={C.accent}/>
+              </div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:14,fontWeight:700,color:C.textP}}>{USER.storeName}</div>
+                <div style={{display:'flex',alignItems:'center',gap:4,marginTop:3}}>
+                  <Ic n="mapPin" size={12} color={C.textS}/>
+                  <span style={{fontSize:11,color:C.textS}}>{USER.storeAddress}</span>
+                </div>
+                <div style={{fontSize:11,color:C.accent,fontWeight:600,marginTop:2}}>ID: {USER.storeId}</div>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {activeShift&&(
+          <div>
+            <div style={{fontSize:10,color:C.textS,fontWeight:700,textTransform:'uppercase',letterSpacing:.8,marginBottom:8}}>Turno en Curso</div>
+            <div style={{display:'flex',gap:10}}>
+              <StatusCard title="Inicio" value={fmtTime(activeShift.startTime)} iconN="clock" iconColor={C.accent} status="active"/>
+              <StatusCard title="Duración" value={dur||'0m 0s'} iconN="stopwatch" iconColor={C.primary} status="active"/>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div style={{fontSize:10,color:C.textS,fontWeight:700,textTransform:'uppercase',letterSpacing:.8,marginBottom:8}}>Estado del Sistema</div>
+          <StatusCard title="Conexión" value="En línea" iconN="wifi" iconColor={C.success} status="success"/>
+          <StatusCard title="Verificación biométrica" value="Activa" iconN="shieldCheck" iconColor={C.accent} status="active"/>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:9,paddingBottom:8}}>
+          {!activeShift
+            ?<Btn label="Iniciar Turno" onClick={onStartShift} variant="secondary" size="xl" iconN="play"/>
+            :<>
+              <Btn label="Ver Turno Activo" onClick={onViewShift} variant="primary" size="xl" iconN="activity"/>
+              <Btn label="Finalizar Turno" onClick={onEndShift} variant="danger" size="lg" iconN="stop"/>
+            </>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmLocationScreen({onBack,onContinue}){
+  const[checking,setChecking]=useState(false);
+  const[result,setResult]=useState(null);
+  const verify=()=>{setChecking(true);setResult(null);setTimeout(()=>{setChecking(false);setResult({lat:4.63514,lng:-74.07028,dist:87,inside:true});},2000);};
+  useEffect(()=>{verify();},[]);
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.surface}}>
+      <AppHeader title="Confirmar Ubicación" subtitle="Paso 1 de 2" onBack={onBack}/>
+      <div style={{flex:1,overflowY:'auto',padding:'14px 13px',display:'flex',flexDirection:'column',gap:13}}>
+
+        <div style={{height:156,background:C.primaryL+'10',borderRadius:18,border:`2px dashed ${C.accent+'30'}`,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:10}}>
+          <Ic n="map" size={44} color={C.accent+'60'}/>
+          <span style={{color:C.textS,fontSize:12,fontWeight:500}}>Mapa de geocerca</span>
+          {result&&<div style={{background:C.primary,borderRadius:999,padding:'4px 14px'}}><span style={{color:'#fff',fontSize:10,fontWeight:600}}>{result.lat.toFixed(5)}, {result.lng.toFixed(5)}</span></div>}
+          {checking&&<div style={{display:'flex',alignItems:'center',gap:7,color:C.accent,fontSize:11}}><Spinner size={14} color={C.accent}/> Obteniendo GPS...</div>}
+        </div>
+
+        <Card>
+          <div style={{display:'flex',alignItems:'center',gap:12}}>
+            <div style={{width:46,height:46,borderRadius:12,background:C.accent+'16',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <Ic n="store" size={24} color={C.accent}/>
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:700,color:C.textP}}>{USER.storeName}</div>
+              <div style={{display:'flex',alignItems:'center',gap:4,marginTop:3}}>
+                <Ic n="mapPin" size={11} color={C.textS}/>
+                <span style={{fontSize:11,color:C.textS}}>{USER.storeAddress}</span>
+              </div>
+              {result&&(
+                <div style={{display:'flex',alignItems:'center',gap:5,marginTop:5}}>
+                  <Ic n={result.inside?'checkCircle':'xCircle'} size={13} color={result.inside?C.success:C.danger}/>
+                  <span style={{fontSize:11,fontWeight:600,color:result.inside?C.success:C.danger}}>
+                    {result.inside?`Dentro del rango (${result.dist}m)`:`Fuera del rango (${result.dist}m)`}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+          <div style={{width:30,height:30,borderRadius:15,background:C.success,display:'flex',alignItems:'center',justifyContent:'center'}}><Ic n="mapPin" size={14} color="#fff" sw={2.5}/></div>
+          <div style={{width:44,height:2,background:result?.inside?C.success:C.gray200}}/>
+          <div style={{width:30,height:30,borderRadius:15,background:'rgba(26,33,86,0.3)',border:`2px solid ${C.gray300}`,display:'flex',alignItems:'center',justifyContent:'center'}}><ScanIc size={16} color={C.gray400} sw={1.8}/></div>
+        </div>
+
+        {result&&(
+          <div style={{background:result.inside?C.success+'12':C.danger+'12',borderRadius:13,padding:'13px 14px',display:'flex',alignItems:'flex-start',gap:11}}>
+            <Ic n={result.inside?'checkCircle':'xCircle'} size={22} color={result.inside?C.success:C.danger} style={{flexShrink:0,marginTop:1}}/>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:result.inside?C.success:C.danger}}>{result.inside?'Estás en zona de tienda':'Fuera de rango'}</div>
+              <div style={{fontSize:11,color:C.textS,marginTop:3,lineHeight:1.6}}>{result.inside?'Puedes registrar tu turno.':`Debes estar a menos de 200m. Distancia actual: ${result.dist}m.`}</div>
+            </div>
+          </div>
+        )}
+
+        <Btn label="Actualizar ubicación" onClick={verify} variant="outline" size="lg" loading={checking} iconN="refresh"/>
+        <Btn label="Verificar biometría" onClick={onContinue} variant="secondary" size="xl" disabled={!result?.inside||checking} iconN="shieldCheck"/>
+
+        <div style={{background:C.gray100,borderRadius:12,padding:'11px 13px',display:'flex',alignItems:'flex-start',gap:9}}>
+          <Ic n="info" size={16} color={C.textS} style={{flexShrink:0,marginTop:1}}/>
+          <span style={{fontSize:11,color:C.textS,lineHeight:1.6}}>La geocerca tiene un radio de 200 metros. Si estás dentro de la tienda pero obtienes error, activa el GPS de alta precisión.</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BiometricScanScreen({onBack,onSuccess}){
+  const[scanning,setScanning]=useState(false);
+  const[ok,setOk]=useState(false);
+  const[err,setErr]=useState(false);
+  const handle=()=>{setScanning(true);setErr(false);setOk(false);setTimeout(()=>{setScanning(false);setOk(true);setTimeout(()=>onSuccess(),600);},1800);};
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.surface}}>
+      <AppHeader title="Verificación Biométrica" subtitle="Paso 2 de 2" onBack={onBack}/>
+      <div style={{flex:1,overflowY:'auto',padding:'20px',display:'flex',flexDirection:'column',gap:20,alignItems:'center'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:30,height:30,borderRadius:15,background:C.success,display:'flex',alignItems:'center',justifyContent:'center'}}><Ic n="mapPin" size={14} color="#fff" sw={2.5}/></div>
+          <div style={{width:44,height:2,background:C.success}}/>
+          <div style={{width:30,height:30,borderRadius:15,background:C.primary,display:'flex',alignItems:'center',justifyContent:'center'}}><ScanIc size={16} color="#fff" sw={1.8}/></div>
+        </div>
+
+        <div style={{textAlign:'center'}}>
+          <div style={{fontSize:20,fontWeight:700,color:C.textP}}>Confirma tu identidad</div>
+          <div style={{fontSize:13,color:C.textS,marginTop:6,lineHeight:1.6}}>
+            Usa tu huella digital para confirmar el inicio de turno en{' '}
+            <span style={{color:C.accent,fontWeight:600}}>{USER.storeName}</span>
+          </div>
+        </div>
+
+        <BiometricBtn onPress={handle} loading={scanning} success={ok} error={err}/>
+
+        {err&&<div style={{display:'flex',alignItems:'center',gap:8,background:C.danger+'12',borderRadius:12,padding:'10px 14px',width:'100%'}}><Ic n="alertTri" size={16} color={C.danger}/><span style={{color:C.danger,fontSize:12}}>No se pudo verificar la identidad. Intenta de nuevo.</span></div>}
+
+        <div style={{width:'100%',display:'flex',flexDirection:'column',gap:10}}>
+          {[{n:'checkCircle',c:C.success,done:true,label:'Ubicación verificada'},{n:ok?'checkCircle':'info',c:ok?C.success:C.gray400,done:ok,label:ok?'Biometría confirmada':'Biometría pendiente'}].map(({n,c,done,label})=>(
+            <div key={label} style={{display:'flex',alignItems:'center',gap:10}}><Ic n={n} size={18} color={c}/><span style={{fontSize:13,color:done?c:C.gray400,fontWeight:500}}>{label}</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShiftStartedScreen({shift,onGoToShift}){
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:`linear-gradient(160deg,${C.primary} 0%,#0D4F3C 50%,#0A7A5A 100%)`,padding:'24px 20px',justifyContent:'center',gap:20,animation:'fadein .5s ease'}}>
+      <div style={{textAlign:'center',animation:'popIn .5s ease'}}>
+        <div style={{width:88,height:88,borderRadius:44,background:C.success+'20',margin:'0 auto 12px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <Ic n="checkCircle" size={52} color={C.success} sw={1.5}/>
+        </div>
+        <div style={{color:'#fff',fontSize:26,fontWeight:800}}>Turno Iniciado</div>
+        <div style={{color:C.gray300,fontSize:13,marginTop:5}}>Tu presencia ha sido registrada exitosamente.</div>
+      </div>
+
+      <div style={{background:'rgba(255,255,255,0.09)',borderRadius:18,padding:16}}>
+        {[[{n:'user',c:C.accentL},'Asesor',USER.name,null],[{n:'store',c:C.accentL},'Tienda',USER.storeName,null],[{n:'clock',c:C.accentL},'Hora de inicio',fmtTime(shift.startTime),null],[{n:'mapPin',c:C.success},'GPS','Verificado',C.success],[{n:'shieldCheck',c:C.success},'Biometría','Confirmada',C.success]].map(([ic,lbl,val,vc])=>(
+          <div key={lbl} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
+            <Ic n={ic.n} size={16} color={ic.c}/>
+            <span style={{flex:1,color:C.gray300,fontSize:13}}>{lbl}</span>
+            <span style={{color:vc||'#fff',fontSize:13,fontWeight:600,textAlign:'right',maxWidth:160}}>{val}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:'flex',alignItems:'flex-start',gap:8,background:'rgba(255,255,255,0.06)',borderRadius:12,padding:'10px 13px'}}>
+        <Ic n="bell" size={15} color={C.accentL} style={{flexShrink:0,marginTop:1}}/>
+        <span style={{color:C.gray300,fontSize:12,lineHeight:1.6}}>Tu supervisor ha sido notificado del inicio de turno.</span>
+      </div>
+
+      <Btn label="Ver Turno Activo" onClick={onGoToShift} variant="secondary" size="xl" iconN="activity"/>
+    </div>
+  );
+}
+
+function ActiveShiftScreen({shift,onBack,onEndShift}){
+  const[dur,setDur]=useState('');
+  useEffect(()=>{const iv=setInterval(()=>setDur(fmtDur(shift.startTime)),1000);return()=>clearInterval(iv);},[shift]);
+  const rows=[[{n:'store',c:C.accent},'Tienda',USER.storeName],[{n:'mapPin',c:C.accent},'Dirección',USER.storeAddress],[{n:'calendar',c:C.accent},'Fecha',fmtDate(shift.startTime)],[{n:'clock',c:C.accent},'Hora de inicio',fmtTime(shift.startTime)],[{n:'tag',c:C.accent},'ID de turno',shift.id]];
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.surface}}>
+      <AppHeader title="Turno Activo" subtitle={USER.storeName} onBack={onBack}/>
+      <div style={{flex:1,overflowY:'auto',padding:'14px 13px',display:'flex',flexDirection:'column',gap:16}}>
+
+        <div style={{background:C.primary,borderRadius:18,padding:'22px 16px',display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
+          <div style={{width:62,height:62,borderRadius:31,background:C.accent+'18',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <div style={{width:44,height:44,borderRadius:22,background:C.accent+'28',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ic n="activity" size={24} color={C.accent} sw={2}/>
+            </div>
+          </div>
+          <div style={{color:C.gray300,fontSize:10,letterSpacing:1.2,textTransform:'uppercase'}}>Tiempo en turno</div>
+          <div style={{color:'#fff',fontSize:32,fontWeight:800,fontVariantNumeric:'tabular-nums'}}>{dur||'0m 0s'}</div>
+          <div style={{display:'flex',alignItems:'center',gap:6,background:C.success+'22',borderRadius:999,padding:'4px 14px'}}>
+            <div style={{width:7,height:7,borderRadius:4,background:C.success,animation:'pulseGlow 1.8s infinite'}}/>
+            <span style={{color:C.success,fontSize:10,fontWeight:700,letterSpacing:1}}>EN TURNO ACTIVO</span>
+          </div>
+        </div>
+
+        <div>
+          <div style={{fontSize:10,color:C.textS,fontWeight:700,textTransform:'uppercase',letterSpacing:.8,marginBottom:8}}>Información del Turno</div>
+          <Card>
+            {rows.map(([ic,lbl,val],i)=>(
+              <div key={lbl} style={{display:'flex',alignItems:'flex-start',gap:10,padding:'9px 0',borderBottom:i<rows.length-1?`1px solid ${C.gray100}`:'none'}}>
+                <Ic n={ic.n} size={16} color={ic.c} style={{marginTop:2,flexShrink:0}}/>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:9,color:C.textS,textTransform:'uppercase',letterSpacing:.5,fontWeight:600}}>{lbl}</div>
+                  <div style={{fontSize:12,color:C.textP,fontWeight:500,marginTop:2,fontFamily:lbl==='ID de turno'?'monospace':'inherit'}}>{val}</div>
+                </div>
+              </div>
+            ))}
+          </Card>
+        </div>
+
+        <div>
+          <div style={{fontSize:10,color:C.textS,fontWeight:700,textTransform:'uppercase',letterSpacing:.8,marginBottom:8}}>Estado</div>
+          <StatusCard title="GPS Registrado" value={`${shift.lat?.toFixed(4)}, ${shift.lng?.toFixed(4)}`} iconN="mapPin" iconColor={C.success} status="success"/>
+          <StatusCard title="Biometría" value="Identidad confirmada" iconN="shieldCheck" iconColor={C.accent} status="active"/>
+          <StatusCard title="Supervisor" value="Notificado del inicio" iconN="bell" iconColor={C.primary} status="success"/>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:9,paddingBottom:8}}>
+          <Btn label="Finalizar Turno" onClick={onEndShift} variant="danger" size="xl" iconN="stop"/>
+          <Btn label="Volver al inicio" onClick={onBack} variant="ghost" size="md"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EndShiftScreen({shift,onBack,onDone}){
+  const[phase,setPhase]=useState('confirm');
+  const[scanning,setScanning]=useState(false);
+  const[scanOk,setScanOk]=useState(false);
+  const[scanErr,setScanErr]=useState(false);
+  const[finalShift,setFinalShift]=useState(null);
+  const handleBio=()=>{setScanning(true);setScanErr(false);setScanOk(false);setTimeout(()=>{setScanning(false);setScanOk(true);setTimeout(()=>{setFinalShift({...shift,endTime:new Date().toISOString()});setPhase('done');},600);},1800);};
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.surface}}>
+      {phase!=='done'&&<AppHeader title="Finalizar Turno" onBack={phase==='confirm'?onBack:undefined}/>}
+      <div style={{flex:1,overflowY:'auto',padding:'16px 13px',display:'flex',flexDirection:'column',gap:16,animation:'fadein .4s ease'}}>
+
+        {phase==='confirm'&&<>
+          <div style={{background:C.warning+'10',borderRadius:18,padding:'22px 16px',display:'flex',flexDirection:'column',alignItems:'center',gap:12,border:`1px solid ${C.warning+'28'}`}}>
+            <div style={{width:56,height:56,borderRadius:28,background:C.warning+'18',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ic n="alertTri" size={28} color={C.warning}/>
+            </div>
+            <div style={{fontSize:17,fontWeight:700,color:C.warning,textAlign:'center'}}>¿Seguro que quieres finalizar?</div>
+            <div style={{fontSize:12,color:C.textS,textAlign:'center',lineHeight:1.7}}>Esto registrará el fin de tu turno con biometría y GPS. Esta acción no se puede deshacer.</div>
+          </div>
+          <Card>
+            <div style={{fontSize:13,fontWeight:700,color:C.textP,marginBottom:12}}>Resumen del turno</div>
+            {[['Inicio',fmtTime(shift.startTime)],['Duración',fmtDur(shift.startTime)],['Tienda',USER.storeName]].map(([l,v])=>(
+              <div key={l} style={{display:'flex',justifyContent:'space-between',padding:'7px 0',borderBottom:`1px solid ${C.gray100}`}}>
+                <span style={{color:C.textS,fontSize:12}}>{l}</span><span style={{color:C.textP,fontSize:12,fontWeight:600}}>{v}</span>
+              </div>
+            ))}
+          </Card>
+          <Btn label="Sí, finalizar turno" onClick={()=>setPhase('biometric')} variant="danger" size="xl" iconN="stop"/>
+          <Btn label="Cancelar" onClick={onBack} variant="ghost" size="md"/>
+        </>}
+
+        {phase==='biometric'&&<>
+          <div style={{textAlign:'center',paddingTop:8}}>
+            <div style={{fontSize:20,fontWeight:700,color:C.textP}}>Confirmación final</div>
+            <div style={{fontSize:13,color:C.textS,marginTop:6}}>Verifica tu identidad para cerrar el turno</div>
+          </div>
+          <div style={{display:'flex',justifyContent:'center',padding:'8px 0'}}>
+            <BiometricBtn onPress={handleBio} loading={scanning} success={scanOk} error={scanErr}/>
+          </div>
+        </>}
+
+        {phase==='done'&&finalShift&&(
+          <div style={{background:`linear-gradient(135deg,${C.primary},#1A3A6B)`,borderRadius:20,padding:'24px 18px',display:'flex',flexDirection:'column',alignItems:'center',gap:14,animation:'popIn .5s ease'}}>
+            <div style={{width:78,height:78,borderRadius:39,background:C.success+'20',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ic n="checkCircle" size={46} color={C.success} sw={1.5}/>
+            </div>
+            <div style={{color:'#fff',fontSize:22,fontWeight:800}}>Turno Finalizado</div>
+            <div style={{color:C.gray300,fontSize:13,textAlign:'center'}}>Tu jornada ha sido registrada exitosamente.</div>
+            <div style={{width:'100%'}}>
+              {[[{n:'clock',c:C.accentL},'Inicio',fmtTime(finalShift.startTime),null],[{n:'clock',c:C.accentL},'Fin',fmtTime(finalShift.endTime),null],[{n:'stopwatch',c:C.accentL},'Total',fmtDur(finalShift.startTime,finalShift.endTime),null],[{n:'shieldCheck',c:C.success},'Biometría','Confirmada',C.success],[{n:'mapPin',c:C.success},'GPS','Registrado',C.success],[{n:'bell',c:C.success},'Supervisor','Notificado',C.success]].map(([ic,lbl,val,vc])=>(
+                <div key={lbl} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
+                  <Ic n={ic.n} size={15} color={ic.c}/>
+                  <span style={{flex:1,color:C.gray300,fontSize:12}}>{lbl}</span>
+                  <span style={{color:vc||'#fff',fontSize:12,fontWeight:600}}>{val}</span>
+                </div>
+              ))}
+            </div>
+            <Btn label="Volver al inicio" onClick={onDone} variant="secondary" size="xl" iconN="home"/>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── App ──────────────────────────────────────── */
+function AppInPhone(){
+  const[screen,setScreen]=useState('login');
+  const[activeShift,setActiveShift]=useState(null);
+  const startShift=()=>{setActiveShift({id:'SFT-'+Date.now().toString().slice(-6),startTime:new Date().toISOString(),lat:4.63514,lng:-74.07028});setScreen('shift_started');};
+  const screens={
+    login:           <LoginScreen onSuccess={()=>setScreen('home')}/>,
+    home:            <HomeScreen activeShift={activeShift} onStartShift={()=>setScreen('confirm_location')} onViewShift={()=>setScreen('active_shift')} onEndShift={()=>setScreen('end_shift')}/>,
+    confirm_location:<ConfirmLocationScreen onBack={()=>setScreen('home')} onContinue={()=>setScreen('biometric_scan')}/>,
+    biometric_scan:  <BiometricScanScreen onBack={()=>setScreen('confirm_location')} onSuccess={startShift}/>,
+    shift_started:   <ShiftStartedScreen shift={activeShift||{startTime:new Date().toISOString()}} onGoToShift={()=>setScreen('active_shift')}/>,
+    active_shift:    <ActiveShiftScreen shift={activeShift||{startTime:new Date().toISOString(),id:'---',lat:4.6351,lng:-74.0703}} onBack={()=>setScreen('home')} onEndShift={()=>setScreen('end_shift')}/>,
+    end_shift:       <EndShiftScreen shift={activeShift||{startTime:new Date().toISOString()}} onBack={()=>setScreen(activeShift?'active_shift':'home')} onDone={()=>{setActiveShift(null);setScreen('home');}}/>,
+  };
+  return <div style={{width:'100%',height:'100%',overflow:'hidden',background:C.surface}}>{screens[screen]||screens.home}</div>;
+}
+
+/* ── Portfolio ────────────────────────────────── */
+function Portfolio(){
+  const features=['Login biométrico (huella / facial / iris)','Verificación GPS con geocercas de 200m','Control de turnos en tiempo real con timer','Soporte offline con cola de sincronización','Notificaciones automáticas al supervisor','Doble verificación biométrica (entrada y salida)','Registro GPS de inicio y fin de turno','Historial de jornadas con resumen detallado'];
+  const tech=['React Native (TypeScript)','Expo SDK 51','Zustand (estado global)','expo-local-authentication','expo-location + Haversine','React Navigation 6'];
+  return(
+    <div style={{fontFamily:'system-ui,sans-serif'}}>
+      <div style={{borderRadius:16,padding:'28px 20px',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'center',gap:40}}>
+        <div style={{flex:'0 1 290px',minWidth:230}}>
+          <div style={{display:'inline-block',background:'rgba(0,212,170,0.15)',border:'1px solid #00D4AA',borderRadius:999,padding:'5px 16px',marginBottom:14}}>
+            <span style={{color:'#00D4AA',fontSize:10,fontWeight:700,letterSpacing:2}}>ARKAN Z · PORTAFOLIO</span>
+          </div>
+          <h1 style={{color:'#F8FAFC',fontSize:28,fontWeight:800,margin:'0 0 8px',letterSpacing:-0.5}}>AGILE FIELD</h1>
+          <p style={{color:'#9CA3AF',fontSize:13,margin:'0 0 22px',lineHeight:1.7}}>App de control de presencia para asesores de campo. Verificación GPS + biometría doble para registrar entrada y salida de tiendas asignadas, con soporte offline.</p>
+          <div style={{marginBottom:22}}>
+            {features.map((f,i)=>(
+              <div key={i} style={{display:'flex',alignItems:'flex-start',gap:10,marginBottom:9}}>
+                <div style={{width:17,height:17,borderRadius:999,background:'rgba(0,212,170,0.18)',border:'1px solid #00D4AA',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}>
+                  <span style={{color:'#00D4AA',fontSize:8,fontWeight:900}}>✓</span>
+                </div>
+                <span style={{color:'#ccc',fontSize:12,lineHeight:1.6}}>{f}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{background:'rgba(255,255,255,0.04)',borderRadius:12,border:'1px solid rgba(255,255,255,0.08)',padding:'14px 16px'}}>
+            <div style={{color:'#555',fontSize:9,letterSpacing:2,marginBottom:9,fontWeight:700}}>STACK TECNOLÓGICO</div>
+            {tech.map(t=><div key={t} style={{color:'#aaa',fontSize:12,marginBottom:4}}>· {t}</div>)}
+          </div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
+          <div style={{width:300,height:630,background:'#0D0D0D',borderRadius:46,padding:'11px 5px',boxShadow:'0 28px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.09)',position:'relative',flexShrink:0}}>
+            <div style={{position:'absolute',top:11,left:'50%',transform:'translateX(-50%)',width:80,height:22,background:'#0D0D0D',borderRadius:11,zIndex:10}}/>
+            <div style={{position:'absolute',top:120,right:-3,width:3,height:36,background:'#2A2A2A',borderRadius:2}}/>
+            <div style={{position:'absolute',top:170,right:-3,width:3,height:22,background:'#2A2A2A',borderRadius:2}}/>
+            <div style={{position:'absolute',top:120,left:-3,width:3,height:26,background:'#2A2A2A',borderRadius:2}}/>
+            <div style={{position:'absolute',top:155,left:-3,width:3,height:26,background:'#2A2A2A',borderRadius:2}}/>
+            <div style={{width:'100%',height:'100%',borderRadius:38,overflow:'hidden',position:'relative'}}><AppInPhone/></div>
+          </div>
+          <p style={{color:'#444',fontSize:11,textAlign:'center'}}>Demo interactivo · Prueba el flujo completo</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Portfolio/>);
+</script>
+</body>
+</html>

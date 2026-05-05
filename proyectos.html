@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="ARKANZ — Desarrollo de software completo."><title>ARKANZ — Proyectos</title><link rel="icon" type="image/png" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Source+Sans+3:opsz,wght@8..125,300;8..125,400;8..125,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/estilos.css"><style>
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
+/* Tarjeta */
+.pcard{background:var(--sur);border-radius:14px;overflow:hidden;border:1px solid var(--bdr);transition:border-color .3s,box-shadow .3s,transform .3s;display:flex;flex-direction:column}
+.pcard:hover{border-color:var(--bcu);box-shadow:var(--sh-h);transform:translateY(-5px)}
+/* Miniaturas — todos con gradientes cobre/acero */
+.pcard-thumb{height:200px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pt-1{background:linear-gradient(135deg,#1A1208,#3A2410,#5A3418)}
+.pt-2{background:linear-gradient(135deg,#0D1A2E,#1A3050,#1E3A60)}
+.pt-3{background:linear-gradient(135deg,#1C1006,#3C2010,#5E3218)}
+/* Label dentro de la miniatura */
+.pcard-label{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:.12em;color:rgba(196,122,64,.7);border:1px solid rgba(196,122,64,.25);padding:9px 20px;border-radius:6px;position:relative;z-index:1}
+/* Overlay al hover */
+.pcard-overlay{position:absolute;inset:0;background:rgba(16,10,5,.72);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;backdrop-filter:blur(5px)}
+.pcard:hover .pcard-overlay{opacity:1}
+.pcard-link{background:var(--cu);color:#fff;padding:11px 26px;border-radius:7px;font-size:14px;font-weight:700;text-decoration:none;font-family:'Rajdhani',sans-serif;letter-spacing:.06em;text-transform:uppercase;transition:background .2s;display:inline-flex;align-items:center;gap:8px}
+.pcard-link:hover{background:var(--cu-d)}
+.pcard-link svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Cuerpo */
+.pcard-body{padding:20px 22px;flex:1;display:flex;flex-direction:column}
+.pcard-tech{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tech-pill{background:rgba(74,106,142,.09);color:var(--st);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;letter-spacing:.06em;border:1px solid var(--bst);text-transform:uppercase}
+.pcard-body h3{font-family:'Rajdhani',sans-serif;font-size:19px;font-weight:700;color:var(--tx);margin-bottom:7px;letter-spacing:.01em}
+.pcard-body p{font-size:14px;color:var(--tx2);line-height:1.6;flex:1}
+.pcard-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--bdr)}
+.pcard-cta{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--cu);text-decoration:none;letter-spacing:.07em;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;transition:gap .2s}
+.pcard-cta:hover{gap:10px}
+.pcard-badge{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;background:var(--bg);border:1px solid var(--bdr);padding:3px 8px;border-radius:4px}
+/* Aviso agregar proyecto */
+.add-hint{margin-top:36px;padding:22px 26px;background:rgba(196,122,64,.04);border:1px dashed var(--bcu);border-radius:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.add-hint-icon{width:36px;height:36px;border-radius:8px;background:rgba(196,122,64,.1);border:1px solid var(--bcu);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.add-hint-icon svg{width:16px;height:16px;stroke:var(--cu);fill:none;stroke-width:2;stroke-linecap:round}
+.add-hint p{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;color:var(--tx);letter-spacing:.02em}
+.add-hint span{font-size:13px;color:var(--tx2);margin-top:2px;display:block}
+code{background:var(--bg2);padding:1px 6px;border-radius:3px;font-size:12px;font-family:monospace}
+@media(max-width:1024px){.projects-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.projects-grid{grid-template-columns:1fr}}
+</style></head><body><nav id="navbar"><a href="index.html" class="nav-logo"><img src="img/logo.png" alt="ARKANZ"><span class="nav-logo-text">ARKANZ</span></a><ul class="nav-links"><li><a href="index.html" >Inicio</a></li><li><a href="nosotros.html" >Nosotros</a></li><li><a href="proyectos.html" class='activo' >Proyectos</a></li><li><a href="servicios.html" >Servicios</a></li><li><a href="habilidades.html" >Habilidades</a></li><li><a href="contacto.html" >Contacto</a></li></ul><a href="contacto.html" class="nav-cta">Hablemos</a><button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button></nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobile()">Inicio</a><a href="nosotros.html" onclick="closeMobile()">Nosotros</a><a href="proyectos.html" class='activo' onclick="closeMobile()">Proyectos</a><a href="servicios.html" onclick="closeMobile()">Servicios</a><a href="habilidades.html" onclick="closeMobile()">Habilidades</a><a href="contacto.html" onclick="closeMobile()">Contacto</a></div>
+<div class="page-content">
+<div class="section-wrap">
+  <div class="section-label reveal">Proyectos</div>
+  <h1 class="section-title reveal d1">Trabajo <em>real</em></h1>
+  <p class="section-sub reveal d2">Demos funcionales de productos que hemos construido. Haz clic en cada uno para verlo en accion.</p>
+
+  <div class="projects-grid">
+
+    <!-- ══════════════════════════════════
+         PROYECTO 1 — Agile Field
+         Cambia data-demo con la URL real
+         ══════════════════════════════════ -->
+    <div class="pcard reveal d1" data-demo="proyectos/agile-field.html">
+      <div class="pcard-thumb pt-1">
+        <!-- ✏ Cambia la etiqueta corta -->
+        <div class="pcard-label">AGILE FIELD</div>
+        <div class="pcard-overlay">
+          <a class="pcard-link demo-link" href="proyectos/agile-field.html">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            Ver demo
+          </a>
+        </div>
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-tech">
+          <!-- ✏ Edita las tecnologias -->
+          <span class="tech-pill">React</span>
+          <span class="tech-pill">GPS</span>
+          <span class="tech-pill">Biometria</span>
+        </div>
+        <!-- ✏ Titulo y descripcion -->
+        <h3>Agile Field</h3>
+        <p>Aplicacion de gestion de turnos y campo para trabajadores. Control de asistencia con verificacion biometrica y ubicacion en tiempo real.</p>
+        <div class="pcard-footer">
+          <a class="pcard-cta demo-link" href="proyectos/agile-field.html">Ver proyecto</a>
+          <span class="pcard-badge">App Web</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROYECTO 2 — Mi Tienda POS -->
+    <div class="pcard reveal d2" data-demo="proyectos/tienda-pos.html">
+      <div class="pcard-thumb pt-2">
+        <div class="pcard-label">MI TIENDA POS</div>
+        <div class="pcard-overlay">
+          <a class="pcard-link demo-link" href="proyectos/tienda-pos.html">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            Ver demo
+          </a>
+        </div>
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-tech">
+          <span class="tech-pill">React</span>
+          <span class="tech-pill">POS</span>
+          <span class="tech-pill">Inventario</span>
+        </div>
+        <h3>Mi Tienda POS</h3>
+        <p>Sistema de punto de venta completo. Gestion de inventario, ventas, categorias de productos y cierre de caja integrado.</p>
+        <div class="pcard-footer">
+          <a class="pcard-cta demo-link" href="proyectos/tienda-pos.html">Ver proyecto</a>
+          <span class="pcard-badge">App Web</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROYECTO 3 — MANTIS -->
+    <div class="pcard reveal d3" data-demo="proyectos/mantis.html">
+      <div class="pcard-thumb pt-3">
+        <div class="pcard-label">MANTIS</div>
+        <div class="pcard-overlay">
+          <a class="pcard-link demo-link" href="proyectos/mantis.html">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            Ver demo
+          </a>
+        </div>
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-tech">
+          <span class="tech-pill">React</span>
+          <span class="tech-pill">Gestion</span>
+          <span class="tech-pill">Servicios</span>
+        </div>
+        <h3>MANTIS</h3>
+        <p>Gestion inteligente de servicios tecnicos. Administracion de ordenes de trabajo, tecnicos, clientes y seguimiento en campo.</p>
+        <div class="pcard-footer">
+          <a class="pcard-cta demo-link" href="proyectos/mantis.html">Ver proyecto</a>
+          <span class="pcard-badge">App Web</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+<footer><div class="footer-inner"><a href="index.html" class="footer-brand"><img src="img/logo.png" alt="ARKANZ"><span class="footer-brand-text">ARKANZ</span></a><span class="footer-copy">2026 ARKANZ — Desarrollo de Software — Colombia</span><div class="footer-links"><a href="index.html">Inicio</a><a href="nosotros.html">Nosotros</a><a href="proyectos.html">Proyectos</a><a href="servicios.html">Servicios</a><a href="contacto.html">Contacto</a><a href="https://github.com/TU-USUARIO" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/TU-PERFIL" target="_blank" rel="noopener">LinkedIn</a></div></div></footer><script src="js/app.js"></script></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ARKANZ — Servicios</title><link rel="icon" type="image/png" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Source+Sans+3:opsz,wght@8..125,300;8..125,400;8..125,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/estilos.css"><style>
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.svc{background:var(--sur);padding:30px;border-radius:12px;border:1px solid var(--bdr);position:relative;transition:border-color .3s,box-shadow .3s}
+.svc:hover{border-color:var(--bcu);box-shadow:var(--sh-h)}
+.svc-num{position:absolute;top:22px;right:22px;font-family:'Rajdhani',sans-serif;font-size:40px;font-weight:700;color:rgba(196,122,64,.07);line-height:1}
+.svc-icon{width:44px;height:44px;border-radius:10px;background:rgba(196,122,64,.08);border:1px solid var(--bcu);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.svc-icon svg{width:20px;height:20px;stroke:var(--cu);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--tx);margin-bottom:8px;letter-spacing:.02em}
+.svc p{font-size:14px;color:var(--tx2);line-height:1.68}
+.proceso-track{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:48px;position:relative}
+.proceso-track::before{content:'';position:absolute;top:26px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,var(--cu),var(--st))}
+.paso{text-align:center;padding:0 14px;position:relative;z-index:1}
+.paso-num{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;background:var(--sur);border:2px solid var(--cu);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:var(--cu)}
+.paso h4{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--tx);margin-bottom:5px}
+.paso p{font-size:12px;color:var(--tx2);line-height:1.55}
+@media(max-width:1024px){.services-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.services-grid{grid-template-columns:1fr}.proceso-track{grid-template-columns:repeat(2,1fr);gap:28px}.proceso-track::before{display:none}}
+@media(max-width:400px){.proceso-track{grid-template-columns:1fr}}
+</style></head><body><nav id="navbar"><a href="index.html" class="nav-logo"><img src="img/logo.png" alt="ARKANZ"><span class="nav-logo-text">ARKANZ</span></a><ul class="nav-links"><li><a href="index.html" >Inicio</a></li><li><a href="nosotros.html" >Nosotros</a></li><li><a href="proyectos.html" >Proyectos</a></li><li><a href="servicios.html" class='activo' >Servicios</a></li><li><a href="habilidades.html" >Habilidades</a></li><li><a href="contacto.html" >Contacto</a></li></ul><a href="contacto.html" class="nav-cta">Hablemos</a><button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button></nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobile()">Inicio</a><a href="nosotros.html" onclick="closeMobile()">Nosotros</a><a href="proyectos.html" onclick="closeMobile()">Proyectos</a><a href="servicios.html" class='activo' onclick="closeMobile()">Servicios</a><a href="habilidades.html" onclick="closeMobile()">Habilidades</a><a href="contacto.html" onclick="closeMobile()">Contacto</a></div>
+<div class="page-content">
+<div class="section-wrap">
+  <div class="section-label reveal">Servicios</div>
+  <h1 class="section-title reveal d1">Lo que <em>construimos</em></h1>
+  <p class="section-sub reveal d2">Soluciones de software completas para startups, empresas y agencias. De la idea al producto.</p>
+  <div class="services-grid">
+    <div class="svc reveal d1"><span class="svc-num">01</span><div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cu)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><h3>Desarrollo Backend</h3><p>APIs REST y GraphQL, microservicios, autenticacion, pagos y logica de negocio. Node.js, Python, Laravel y mas.</p></div>
+    <div class="svc reveal d2"><span class="svc-num">02</span><div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cu)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3>Desarrollo Frontend</h3><p>Interfaces modernas y rapidas con React y Next.js. Diseno detallado y experiencias que retienen usuarios.</p></div>
+    <div class="svc reveal d3"><span class="svc-num">03</span><div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cu)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><h3>Apps Moviles</h3><p>Aplicaciones para iOS y Android con React Native y Flutter. Desde el prototipo hasta publicacion en las tiendas.</p></div>
+    <div class="svc reveal d1"><span class="svc-num">04</span><div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cu)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></div><h3>Bases de Datos</h3><p>Diseno de esquemas, optimizacion de consultas y gestion de datos con PostgreSQL, MongoDB, MySQL y Redis.</p></div>
+    <div class="svc reveal d2"><span class="svc-num">05</span><div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cu)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg></div><h3>Nube y Despliegue</h3><p>Despliegue en AWS, GCP o Azure. Integracion continua, contenedores, monitoreo y escalabilidad automatica.</p></div>
+    <div class="svc reveal d3"><span class="svc-num">06</span><div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cu)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><h3>Consultoria de Software</h3><p>Auditoria tecnica, revision de arquitectura y asesoria estrategica para equipos de desarrollo.</p></div>
+  </div>
+</div>
+<div style="background:var(--sur);padding:80px 6vw">
+  <div style="max-width:1140px;margin:0 auto">
+    <div class="section-label reveal">Proceso</div>
+    <h2 class="section-title reveal d1">Como <em>trabajamos</em></h2>
+    <p class="section-sub reveal d2">Un proceso claro para que siempre sepas en que etapa esta tu proyecto.</p>
+    <div class="proceso-track">
+      <div class="paso reveal d1"><div class="paso-num">01</div><h4>Descubrimiento</h4><p>Entendemos tu negocio, objetivos y requerimientos tecnicos.</p></div>
+      <div class="paso reveal d2"><div class="paso-num">02</div><h4>Diseno y plan</h4><p>Arquitectura, flujos de usuario y propuesta tecnica.</p></div>
+      <div class="paso reveal d3"><div class="paso-num">03</div><h4>Desarrollo</h4><p>Construccion iterativa con entregas parciales y revisiones.</p></div>
+      <div class="paso reveal d4"><div class="paso-num">04</div><h4>Entrega y soporte</h4><p>Despliegue, pruebas finales y acompanamiento post-lanzamiento.</p></div>
+    </div>
+  </div>
+</div>
+</div>
+<footer><div class="footer-inner"><a href="index.html" class="footer-brand"><img src="img/logo.png" alt="ARKANZ"><span class="footer-brand-text">ARKANZ</span></a><span class="footer-copy">2026 ARKANZ — Desarrollo de Software — Colombia</span><div class="footer-links"><a href="index.html">Inicio</a><a href="nosotros.html">Nosotros</a><a href="proyectos.html">Proyectos</a><a href="servicios.html">Servicios</a><a href="contacto.html">Contacto</a><a href="https://github.com/TU-USUARIO" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/TU-PERFIL" target="_blank" rel="noopener">LinkedIn</a></div></div></footer><script src="js/app.js"></script></body></html>
